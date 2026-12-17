@@ -38,9 +38,9 @@ func _build() -> void:
 
 	# ---------------- sliders panel
 	var lp := UiKit.panel("ui_panel")
-	lp.position = Vector2(16, 314); lp.size = Vector2(514, 218)
+	lp.position = Vector2(16, 304); lp.size = Vector2(514, 228)
 	add_child(lp)
-	var lv := UiKit.vbox(5)
+	var lv := UiKit.vbox(4)
 	lp.add_child(lv)
 	# final drive
 	_add_slider(lv, "final_drive", "tuning_final_drive", float(t_bal.get("final_drive_min", 3.2)), float(t_bal.get("final_drive_max", 4.9)), 0.01, float(tuning["final_drive"]), "tuning_final_long", "tuning_final_short", 2, "")

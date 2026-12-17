@@ -49,7 +49,7 @@ func _build() -> void:
 	title.add_theme_constant_override("shadow_offset_y", 3)
 	add_child(title)
 	var sub := UiKit.lbl(GameData.tr_key("subtitle"), 17, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_RIGHT)
-	sub.position = Vector2(600, 132); sub.size = Vector2(344, 26)
+	sub.position = Vector2(600, 128); sub.size = Vector2(344, 26)
 	add_child(sub)
 	# navigation buttons
 	var items := [
@@ -62,7 +62,7 @@ func _build() -> void:
 		["menu_settings", "settings", "normal", "settings"],
 		["menu_about", "about", "normal", "info"],
 	]
-	var y := 162.0
+	var y := 160.0
 	for it in items:
 		var label := GameData.tr_key(it[0])
 		var style := str(it[2])
