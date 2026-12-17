@@ -1,0 +1,246 @@
+{
+  "cars": [
+    {
+      "id": "coupe_01",
+      "name": "کوپهٔ آرمان",
+      "class": "coupe",
+      "price": 0,
+      "desc": "کوپهٔ اسپرت با دیفرانسیل عقب و شاسی متعادل؛ پایه‌ای عالی برای تیونینگ. نمونهٔ کارگاه کمی فرسوده است.",
+      "mass_kg": 1180,
+      "wheelbase_m": 2.62,
+      "weight_distribution": 0.52,
+      "drag_cd": 0.31,
+      "frontal_area_m2": 1.95,
+      "drivetrain_efficiency": 0.9,
+      "engine": {
+        "torque_curve": [
+          [
+            1000,
+            150
+          ],
+          [
+            2500,
+            235
+          ],
+          [
+            4200,
+            280
+          ],
+          [
+            5600,
+            262
+          ],
+          [
+            6800,
+            205
+          ],
+          [
+            7600,
+            110
+          ]
+        ],
+        "redline_rpm": 7200,
+        "max_rpm": 7600,
+        "idle_rpm": 950,
+        "launch_rpm": 3300,
+        "launch_window_rpm": 650
+      },
+      "gearbox": {
+        "ratios": [
+          3.35,
+          2.05,
+          1.42,
+          1.05,
+          0.84,
+          0.7
+        ],
+        "final_drive": 3.9,
+        "shift_time": 0.19,
+        "shift_precision": 0.72
+      },
+      "tires": {
+        "grip": 1.02,
+        "rolling_resistance": 0.014,
+        "launch_grip": 1.0
+      },
+      "paints": [
+        "sunset",
+        "teal",
+        "crimson",
+        "ivory",
+        "midnight"
+      ],
+      "sprite": "coupe_01",
+      "name_key": "car_coupe_01_name",
+      "desc_key": "car_coupe_01_desc"
+    },
+    {
+      "id": "hatch_01",
+      "name": "هاچ‌بک چابک",
+      "class": "hatch",
+      "price": 1600,
+      "desc": "هاچ‌بک سبک و چابک؛ با وزن کم در پرتاب بی‌رقیب است، اما در سرعت‌های بالا نفس کم می‌آورد.",
+      "mass_kg": 940,
+      "wheelbase_m": 2.42,
+      "weight_distribution": 0.58,
+      "drag_cd": 0.33,
+      "frontal_area_m2": 1.85,
+      "drivetrain_efficiency": 0.91,
+      "engine": {
+        "torque_curve": [
+          [
+            1000,
+            108
+          ],
+          [
+            2800,
+            168
+          ],
+          [
+            4600,
+            196
+          ],
+          [
+            6000,
+            172
+          ],
+          [
+            7000,
+            120
+          ],
+          [
+            7400,
+            60
+          ]
+        ],
+        "redline_rpm": 7000,
+        "max_rpm": 7400,
+        "idle_rpm": 900,
+        "launch_rpm": 3000,
+        "launch_window_rpm": 600
+      },
+      "gearbox": {
+        "ratios": [
+          3.6,
+          2.1,
+          1.45,
+          1.08,
+          0.86
+        ],
+        "final_drive": 4.1,
+        "shift_time": 0.16,
+        "shift_precision": 0.78
+      },
+      "tires": {
+        "grip": 1.0,
+        "rolling_resistance": 0.013,
+        "launch_grip": 1.0
+      },
+      "paints": [
+        "sunset",
+        "teal",
+        "crimson",
+        "ivory",
+        "midnight"
+      ],
+      "sprite": "hatch_01",
+      "name_key": "car_hatch_01_name",
+      "desc_key": "car_hatch_01_desc"
+    },
+    {
+      "id": "muscle_01",
+      "name": "رعد کلاسیک",
+      "class": "muscle",
+      "price": 3400,
+      "desc": "ماسل‌کار کلاسیک با گشتاور فراوان در دور پایین؛ سنگین است و در پیچ‌ها نه، ولی در خط راست غوغا می‌کند.",
+      "mass_kg": 1390,
+      "wheelbase_m": 2.78,
+      "weight_distribution": 0.46,
+      "drag_cd": 0.38,
+      "frontal_area_m2": 2.15,
+      "drivetrain_efficiency": 0.88,
+      "engine": {
+        "torque_curve": [
+          [
+            900,
+            240
+          ],
+          [
+            2200,
+            390
+          ],
+          [
+            3800,
+            420
+          ],
+          [
+            5200,
+            360
+          ],
+          [
+            6200,
+            270
+          ],
+          [
+            7000,
+            160
+          ]
+        ],
+        "redline_rpm": 6500,
+        "max_rpm": 7000,
+        "idle_rpm": 850,
+        "launch_rpm": 2800,
+        "launch_window_rpm": 700
+      },
+      "gearbox": {
+        "ratios": [
+          3.0,
+          1.9,
+          1.35,
+          1.0,
+          0.8
+        ],
+        "final_drive": 3.7,
+        "shift_time": 0.23,
+        "shift_precision": 0.64
+      },
+      "tires": {
+        "grip": 0.98,
+        "rolling_resistance": 0.016,
+        "launch_grip": 0.95
+      },
+      "paints": [
+        "sunset",
+        "teal",
+        "crimson",
+        "ivory",
+        "midnight"
+      ],
+      "sprite": "muscle_01",
+      "name_key": "car_muscle_01_name",
+      "desc_key": "car_muscle_01_desc"
+    }
+  ],
+  "paints": {
+    "sunset": {
+      "name": "نارنجی غروب",
+      "hex": "#e8642c"
+    },
+    "teal": {
+      "name": "فیروزه‌ای",
+      "hex": "#1fa6a0"
+    },
+    "crimson": {
+      "name": "قرمز زرشکی",
+      "hex": "#b3202e"
+    },
+    "ivory": {
+      "name": "سفید صدفی",
+      "hex": "#d9d2bf"
+    },
+    "midnight": {
+      "name": "شبانه متالیک",
+      "hex": "#26325c"
+    }
+  }
+}

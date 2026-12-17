@@ -1,0 +1,30 @@
+name: Art preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  art:
+    name: Regenerate contact sheets and upload art preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python art dependencies
+        run: python3 -m pip install --disable-pip-version-check pillow==12.3.0 numpy
+      - name: Regenerate every asset into art-preview/
+        run: python3 tools/artgen/generate_assets.py --out art-preview/generated --previews art-preview/previews
+      - name: Fail if committed assets differ from a fresh generation
+        run: python3 tools/artgen/verify_assets.py
+      - name: Upload art preview (contact sheets, cars, parts, backgrounds, icon candidates)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dandeh-akhar-art-preview
+          path: art-preview
+          if-no-files-found: error

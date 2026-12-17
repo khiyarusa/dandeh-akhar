@@ -1,0 +1,783 @@
+{
+  "categories": [
+    {
+      "id": "body",
+      "name_key": "cat_body"
+    },
+    {
+      "id": "wheels_tires",
+      "name_key": "cat_wheels_tires"
+    },
+    {
+      "id": "engine",
+      "name_key": "cat_engine"
+    },
+    {
+      "id": "intake_fuel",
+      "name_key": "cat_intake_fuel"
+    },
+    {
+      "id": "turbo",
+      "name_key": "cat_turbo"
+    },
+    {
+      "id": "cooling",
+      "name_key": "cat_cooling"
+    },
+    {
+      "id": "exhaust",
+      "name_key": "cat_exhaust"
+    },
+    {
+      "id": "drivetrain",
+      "name_key": "cat_drivetrain"
+    },
+    {
+      "id": "suspension",
+      "name_key": "cat_suspension"
+    },
+    {
+      "id": "ecu",
+      "name_key": "cat_ecu"
+    },
+    {
+      "id": "brakes",
+      "name_key": "cat_brakes"
+    },
+    {
+      "id": "cosmetics",
+      "name_key": "cat_cosmetics"
+    }
+  ],
+  "parts": [
+    {
+      "id": "body_light_hood",
+      "name_key": "part_body_light_hood_name",
+      "desc_key": "part_body_light_hood_desc",
+      "tradeoff_key": "part_body_light_hood_tradeoff",
+      "category": "body",
+      "price": 460,
+      "rarity": "uncommon",
+      "icon": "hood",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "mass_delta": -24,
+        "drag_cd_delta": -0.005
+      },
+      "visual_layer": "light_hood",
+      "paint_id": ""
+    },
+    {
+      "id": "body_aero_kit",
+      "name_key": "part_body_aero_kit_name",
+      "desc_key": "part_body_aero_kit_desc",
+      "tradeoff_key": "part_body_aero_kit_tradeoff",
+      "category": "body",
+      "price": 520,
+      "rarity": "uncommon",
+      "icon": "aero",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "drag_cd_delta": -0.02,
+        "mass_delta": 7,
+        "grip_add": 0.03
+      },
+      "visual_layer": "aero",
+      "paint_id": ""
+    },
+    {
+      "id": "body_rear_wing",
+      "name_key": "part_body_rear_wing_name",
+      "desc_key": "part_body_rear_wing_desc",
+      "tradeoff_key": "part_body_rear_wing_tradeoff",
+      "category": "body",
+      "price": 470,
+      "rarity": "uncommon",
+      "icon": "wing",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "drag_cd_delta": 0.015,
+        "grip_add": 0.05,
+        "launch_grip_add": 0.04,
+        "mass_delta": 5
+      },
+      "visual_layer": "wing",
+      "paint_id": ""
+    },
+    {
+      "id": "tire_street",
+      "name_key": "part_tire_street_name",
+      "desc_key": "part_tire_street_desc",
+      "tradeoff_key": "part_tire_street_tradeoff",
+      "category": "wheels_tires",
+      "price": 320,
+      "rarity": "common",
+      "icon": "tire",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [
+        "tire_semi_slick",
+        "tire_drag_radial"
+      ],
+      "requires_any": [],
+      "modifiers": {
+        "grip_add": 0.08,
+        "launch_grip_add": 0.04
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "tire_semi_slick",
+      "name_key": "part_tire_semi_slick_name",
+      "desc_key": "part_tire_semi_slick_desc",
+      "tradeoff_key": "part_tire_semi_slick_tradeoff",
+      "category": "wheels_tires",
+      "price": 760,
+      "rarity": "rare",
+      "icon": "tire_slick",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [
+        "tire_street",
+        "tire_drag_radial"
+      ],
+      "requires_any": [],
+      "modifiers": {
+        "grip_add": 0.16,
+        "launch_grip_add": 0.08
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "tire_drag_radial",
+      "name_key": "part_tire_drag_radial_name",
+      "desc_key": "part_tire_drag_radial_desc",
+      "tradeoff_key": "part_tire_drag_radial_tradeoff",
+      "category": "wheels_tires",
+      "price": 980,
+      "rarity": "rare",
+      "icon": "tire_drag",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [
+        "tire_street",
+        "tire_semi_slick"
+      ],
+      "requires_any": [],
+      "modifiers": {
+        "grip_add": 0.14,
+        "launch_grip_add": 0.18,
+        "drag_cd_delta": 0.008
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "wheels_forged",
+      "name_key": "part_wheels_forged_name",
+      "desc_key": "part_wheels_forged_desc",
+      "tradeoff_key": "part_wheels_forged_tradeoff",
+      "category": "wheels_tires",
+      "price": 680,
+      "rarity": "uncommon",
+      "icon": "wheel",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "rotating_mass_delta": -6,
+        "mass_delta": -8
+      },
+      "visual_layer": "sport_wheels",
+      "paint_id": ""
+    },
+    {
+      "id": "engine_cam",
+      "name_key": "part_engine_cam_name",
+      "desc_key": "part_engine_cam_desc",
+      "tradeoff_key": "part_engine_cam_tradeoff",
+      "category": "engine",
+      "price": 690,
+      "rarity": "uncommon",
+      "icon": "camshaft",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "power_pct": 0.07,
+        "redline_add": 250
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "engine_head",
+      "name_key": "part_engine_head_name",
+      "desc_key": "part_engine_head_desc",
+      "tradeoff_key": "part_engine_head_tradeoff",
+      "category": "engine",
+      "price": 860,
+      "rarity": "rare",
+      "icon": "head",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "power_pct": 0.07
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "engine_pistons",
+      "name_key": "part_engine_pistons_name",
+      "desc_key": "part_engine_pistons_desc",
+      "tradeoff_key": "part_engine_pistons_tradeoff",
+      "category": "engine",
+      "price": 940,
+      "rarity": "rare",
+      "icon": "piston",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "power_pct": 0.02,
+        "redline_add": 400
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "intake_cai",
+      "name_key": "part_intake_cai_name",
+      "desc_key": "part_intake_cai_desc",
+      "tradeoff_key": "part_intake_cai_tradeoff",
+      "category": "intake_fuel",
+      "price": 250,
+      "rarity": "common",
+      "icon": "filter",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "power_pct": 0.03
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "intake_injectors",
+      "name_key": "part_intake_injectors_name",
+      "desc_key": "part_intake_injectors_desc",
+      "tradeoff_key": "part_intake_injectors_tradeoff",
+      "category": "intake_fuel",
+      "price": 430,
+      "rarity": "uncommon",
+      "icon": "injector",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "power_pct": 0.02
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "turbo_small",
+      "name_key": "part_turbo_small_name",
+      "desc_key": "part_turbo_small_desc",
+      "tradeoff_key": "part_turbo_small_tradeoff",
+      "category": "turbo",
+      "price": 1250,
+      "rarity": "rare",
+      "icon": "turbo",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [
+        "intake_injectors"
+      ],
+      "conflicts": [
+        "turbo_big"
+      ],
+      "requires_any": [],
+      "modifiers": {
+        "boost_bar": 0.55,
+        "power_pct": 0.04,
+        "mass_delta": 14
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "turbo_intercooler",
+      "name_key": "part_turbo_intercooler_name",
+      "desc_key": "part_turbo_intercooler_desc",
+      "tradeoff_key": "part_turbo_intercooler_tradeoff",
+      "category": "turbo",
+      "price": 510,
+      "rarity": "uncommon",
+      "icon": "intercooler",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "cooling_add": 0.35,
+        "power_pct": 0.01
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "turbo_big",
+      "name_key": "part_turbo_big_name",
+      "desc_key": "part_turbo_big_desc",
+      "tradeoff_key": "part_turbo_big_tradeoff",
+      "category": "turbo",
+      "price": 2400,
+      "rarity": "epic",
+      "icon": "turbo_big",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [
+        "engine_pistons",
+        "intake_injectors",
+        "intake_cai",
+        "turbo_intercooler"
+      ],
+      "conflicts": [
+        "turbo_small"
+      ],
+      "requires_any": [],
+      "modifiers": {
+        "boost_bar": 1.0,
+        "power_pct": 0.06,
+        "mass_delta": 24
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "cooling_radiator",
+      "name_key": "part_cooling_radiator_name",
+      "desc_key": "part_cooling_radiator_desc",
+      "tradeoff_key": "part_cooling_radiator_tradeoff",
+      "category": "cooling",
+      "price": 390,
+      "rarity": "common",
+      "icon": "radiator",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "cooling_add": 0.3
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "cooling_oil",
+      "name_key": "part_cooling_oil_name",
+      "desc_key": "part_cooling_oil_desc",
+      "tradeoff_key": "part_cooling_oil_tradeoff",
+      "category": "cooling",
+      "price": 350,
+      "rarity": "common",
+      "icon": "oilcooler",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "cooling_add": 0.2
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "exhaust_catback",
+      "name_key": "part_exhaust_catback_name",
+      "desc_key": "part_exhaust_catback_desc",
+      "tradeoff_key": "part_exhaust_catback_tradeoff",
+      "category": "exhaust",
+      "price": 370,
+      "rarity": "common",
+      "icon": "exhaust",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "power_pct": 0.03,
+        "mass_delta": -5
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "exhaust_headers",
+      "name_key": "part_exhaust_headers_name",
+      "desc_key": "part_exhaust_headers_desc",
+      "tradeoff_key": "part_exhaust_headers_tradeoff",
+      "category": "exhaust",
+      "price": 600,
+      "rarity": "uncommon",
+      "icon": "headers",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "power_pct": 0.045
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "exhaust_downpipe",
+      "name_key": "part_exhaust_downpipe_name",
+      "desc_key": "part_exhaust_downpipe_desc",
+      "tradeoff_key": "part_exhaust_downpipe_tradeoff",
+      "category": "exhaust",
+      "price": 420,
+      "rarity": "uncommon",
+      "icon": "downpipe",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [
+        "turbo_small",
+        "turbo_big"
+      ],
+      "modifiers": {
+        "power_pct": 0.03
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "drive_clutch",
+      "name_key": "part_drive_clutch_name",
+      "desc_key": "part_drive_clutch_desc",
+      "tradeoff_key": "part_drive_clutch_tradeoff",
+      "category": "drivetrain",
+      "price": 540,
+      "rarity": "uncommon",
+      "icon": "clutch",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "shift_time_delta": -0.03,
+        "launch_grip_add": 0.03
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "drive_shifter",
+      "name_key": "part_drive_shifter_name",
+      "desc_key": "part_drive_shifter_desc",
+      "tradeoff_key": "part_drive_shifter_tradeoff",
+      "category": "drivetrain",
+      "price": 230,
+      "rarity": "common",
+      "icon": "shifter",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "shift_time_delta": -0.02,
+        "shift_precision_add": 0.12
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "drive_lsd",
+      "name_key": "part_drive_lsd_name",
+      "desc_key": "part_drive_lsd_desc",
+      "tradeoff_key": "part_drive_lsd_tradeoff",
+      "category": "drivetrain",
+      "price": 880,
+      "rarity": "rare",
+      "icon": "lsd",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "launch_grip_add": 0.1,
+        "grip_add": 0.04
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "drive_gearbox",
+      "name_key": "part_drive_gearbox_name",
+      "desc_key": "part_drive_gearbox_desc",
+      "tradeoff_key": "part_drive_gearbox_tradeoff",
+      "category": "drivetrain",
+      "price": 1450,
+      "rarity": "epic",
+      "icon": "gearbox",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "accel_bonus_pct": 0.06,
+        "shift_time_delta": -0.015
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "susp_coilovers",
+      "name_key": "part_susp_coilovers_name",
+      "desc_key": "part_susp_coilovers_desc",
+      "tradeoff_key": "part_susp_coilovers_tradeoff",
+      "category": "suspension",
+      "price": 520,
+      "rarity": "uncommon",
+      "icon": "coilover",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [
+        "susp_drag_springs"
+      ],
+      "requires_any": [],
+      "modifiers": {
+        "launch_grip_add": 0.05,
+        "grip_add": 0.03,
+        "mass_delta": -4
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "susp_drag_springs",
+      "name_key": "part_susp_drag_springs_name",
+      "desc_key": "part_susp_drag_springs_desc",
+      "tradeoff_key": "part_susp_drag_springs_tradeoff",
+      "category": "suspension",
+      "price": 360,
+      "rarity": "uncommon",
+      "icon": "spring",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [
+        "susp_coilovers"
+      ],
+      "requires_any": [],
+      "modifiers": {
+        "launch_grip_add": 0.09,
+        "grip_add": -0.02
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "ecu_piggyback",
+      "name_key": "part_ecu_piggyback_name",
+      "desc_key": "part_ecu_piggyback_desc",
+      "tradeoff_key": "part_ecu_piggyback_tradeoff",
+      "category": "ecu",
+      "price": 460,
+      "rarity": "common",
+      "icon": "ecu",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "power_pct": 0.03
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "ecu_standalone",
+      "name_key": "part_ecu_standalone_name",
+      "desc_key": "part_ecu_standalone_desc",
+      "tradeoff_key": "part_ecu_standalone_tradeoff",
+      "category": "ecu",
+      "price": 1300,
+      "rarity": "epic",
+      "icon": "ecu_pro",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [
+        "ecu_piggyback"
+      ],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "power_pct": 0.05,
+        "shift_time_delta": -0.02
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "ecu_launch",
+      "name_key": "part_ecu_launch_name",
+      "desc_key": "part_ecu_launch_desc",
+      "tradeoff_key": "part_ecu_launch_tradeoff",
+      "category": "ecu",
+      "price": 620,
+      "rarity": "rare",
+      "icon": "launch",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [
+        "ecu_piggyback"
+      ],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "launch_window_pct": 0.6,
+        "launch_grip_add": 0.03
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "brake_bbk",
+      "name_key": "part_brake_bbk_name",
+      "desc_key": "part_brake_bbk_desc",
+      "tradeoff_key": "part_brake_bbk_tradeoff",
+      "category": "brakes",
+      "price": 940,
+      "rarity": "uncommon",
+      "icon": "brake",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {
+        "rotating_mass_delta": -3,
+        "launch_grip_add": 0.04,
+        "shift_precision_add": 0.03
+      },
+      "visual_layer": "",
+      "paint_id": ""
+    },
+    {
+      "id": "cos_stripes",
+      "name_key": "part_cos_stripes_name",
+      "desc_key": "part_cos_stripes_desc",
+      "tradeoff_key": "part_cos_stripes_tradeoff",
+      "category": "cosmetics",
+      "price": 180,
+      "rarity": "common",
+      "icon": "stripes",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {},
+      "visual_layer": "stripes",
+      "paint_id": ""
+    },
+    {
+      "id": "cos_paint_midnight",
+      "name_key": "part_cos_paint_midnight_name",
+      "desc_key": "part_cos_paint_midnight_desc",
+      "tradeoff_key": "part_cos_paint_midnight_tradeoff",
+      "category": "cosmetics",
+      "price": 260,
+      "rarity": "uncommon",
+      "icon": "paint",
+      "compatible_chassis": [
+        "*"
+      ],
+      "prerequisites": [],
+      "conflicts": [],
+      "requires_any": [],
+      "modifiers": {},
+      "visual_layer": "paint_midnight",
+      "paint_id": "midnight"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+name: Release (signed AAB, manual)
+
+# Never runs on push or pull_request. Requires the protected "release" environment
+# and the six GODOT_ANDROID_KEYSTORE_RELEASE_* secrets documented in docs/BUILD.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.8-stable"
+  GODOT_SHA256: "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893"
+  GODOT_TEMPLATES_SHA256: "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78"
+  GODOT_BIN: "/home/runner/.local/share/dandeh-tools/godot/godot"
+
+jobs:
+  release:
+    name: Signed Android App Bundle
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require keystore secrets
+        env:
+          KS_B64: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_BASE64 }}
+          KS_USER: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_USER }}
+          KS_PASS: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_ALIAS }}
+          KS_KEYPASS: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_KEY_PASSWORD }}
+          KS_VERSION_CODE: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_VERSION_CODE }}
+        run: |
+          missing=0
+          for n in KS_B64 KS_USER KS_PASS KS_ALIAS KS_KEYPASS KS_VERSION_CODE; do
+            if [ -z "${!n}" ]; then echo "::error::Missing secret $n — release stays disabled until owner configures it."; missing=1; fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+          mkdir -p release-secrets
+          printf '%s' "$KS_B64" | base64 -d > release-secrets/release.keystore
+          chmod 600 release-secrets/release.keystore
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK + NDK for Gradle AAB
+        run: |
+          yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0" "ndk;28.1.13356709" "cmake;3.10.2.4988404"
+      - name: Cache Godot editor
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/dandeh-tools/godot
+          key: godot-editor-${{ env.GODOT_VERSION }}-v1
+      - name: Cache Godot export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-templates-${{ env.GODOT_VERSION }}-v1
+      - name: Install Godot editor + templates
+        run: bash scripts/ci/setup_godot.sh all
+      - name: Patch export preset with release signing (CI workspace only)
+        env:
+          KS_USER: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_USER }}
+          KS_PASS: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_ALIAS }}
+          KS_KEYPASS: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_KEY_PASSWORD }}
+          KS_VERSION_CODE: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_VERSION_CODE }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          p = 'export_presets.cfg'
+          lines = open(p, encoding='utf-8').read().splitlines()
+          out = []
+          in_release = False
+          seen = set()
+          for line in lines:
+              if line.startswith('['):
+                  in_release = line.strip() == '[preset.1.options]'
+              if in_release:
+                  if line.startswith('keystore/release='):
+                      line = 'keystore/release="' + os.path.abspath('release-secrets/release.keystore') + '"'; seen.add('keystore/release')
+                  elif line.startswith('keystore/release_user='):
+                      line = 'keystore/release_user="' + os.environ['KS_USER'] + '"'; seen.add('keystore/release_user')
+                  elif line.startswith('keystore/release_password='):
+                      line = 'keystore/release_password="' + os.environ['KS_PASS'] + '"'; seen.add('keystore/release_password')
+                  elif line.startswith('version/code='):
+                      line = 'version/code=' + os.environ['KS_VERSION_CODE']; seen.add('version/code')
+                  elif line.startswith('version/name='):
+                      line = 'version/name="0.1.0"'; seen.add('version/name')
+              out.append(line)
+          # append any signing keys that were not present in the preset
+          if in_release:
+              pass
+          result = []
+          inserted = False
+          for line in out:
+              result.append(line)
+              if line.strip() == '[preset.1.options]':
+                  for k, v in [('keystore/release', '"' + os.path.abspath('release-secrets/release.keystore') + '"'),
+                               ('keystore/release_user', '"' + os.environ['KS_USER'] + '"'),
+                               ('keystore/release_password', '"' + os.environ['KS_PASS'] + '"'),
+                               ('version/code', os.environ['KS_VERSION_CODE']),
+                               ('version/name', '"0.1.0"')]:
+                      if k not in seen:
+                          result.append(k + '=' + v)
+                  inserted = True
+          assert inserted, 'release preset options block not found'
+          open(p, 'w', encoding='utf-8').write('\n'.join(result) + '\n')
+          print('release preset patched for CI')
+          PY
+      - name: Import project
+        run: |
+          "$GODOT_BIN" --headless --path . --import
+      - name: Export signed release AAB
+        run: |
+          mkdir -p build/android
+          "$GODOT_BIN" --headless --path . --export-release "Android Release AAB" build/android/dandeh-akhar-release.aab
+          ls -lh build/android/dandeh-akhar-release.aab
+          sha256sum build/android/dandeh-akhar-release.aab
+      - name: Upload signed AAB (no GitHub Release is created)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dandeh-akhar-release-aab
+          path: build/android/dandeh-akhar-release.aab
+          if-no-files-found: error

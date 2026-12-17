@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8-stable"
+  GODOT_SHA256: "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893"
+  GODOT_TEMPLATES_SHA256: "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78"
+  GODOT_BIN: "/home/runner/.local/share/dandeh-tools/godot/godot"
+
+jobs:
+  test:
+    name: Logic, assets and UI tests (headless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python art dependencies
+        run: python3 -m pip install --disable-pip-version-check pillow==12.3.0 numpy
+      - name: Asset pipeline determinism + manifest validation
+        run: python3 tools/artgen/verify_assets.py
+      - name: Cache Godot editor
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/dandeh-tools/godot
+          key: godot-editor-${{ env.GODOT_VERSION }}-v1
+      - name: Install pinned Godot editor (checksum verified)
+        run: bash scripts/ci/setup_godot.sh editor
+      - name: Import project (headless)
+        run: |
+          "$GODOT_BIN" --headless --path . --import
+      - name: Logic + data + save + economy + integration tests
+        run: |
+          "$GODOT_BIN" --headless --path . --script res://tests/test_runner.gd
+      - name: Runtime UI smoke (every screen + full test-lane race + result)
+        run: |
+          "$GODOT_BIN" --headless --path . --script res://tests/ui_smoke.gd
+
+  android:
+    name: Android debug APK
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages for Godot 4.8
+        run: |
+          sdkmanager --list_installed || true
+          yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+      - name: Cache Godot editor
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/dandeh-tools/godot
+          key: godot-editor-${{ env.GODOT_VERSION }}-v1
+      - name: Cache Godot export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-templates-${{ env.GODOT_VERSION }}-v1
+      - name: Install Godot editor + templates (checksum verified)
+        run: bash scripts/ci/setup_godot.sh all
+      - name: Create debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
+              -keystore "$HOME/.android/debug.keystore" -storepass android \
+              -dname "CN=Android Debug,O=Android,C=US" -validity 10000 -deststoretype pkcs12
+          fi
+      - name: Import project
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-unset}"
+          "$GODOT_BIN" --headless --path . --import
+      - name: Export debug APK
+        run: |
+          mkdir -p build/android
+          "$GODOT_BIN" --headless --path . --export-debug "Android Debug" build/android/dandeh-akhar-debug.apk
+      - name: Verify APK is a real signed package
+        run: |
+          ls -lh build/android/dandeh-akhar-debug.apk
+          sha256sum build/android/dandeh-akhar-debug.apk | tee build/android/apk.sha256
+          python3 - <<'PY'
+          import zipfile
+          p = 'build/android/dandeh-akhar-debug.apk'
+          z = zipfile.ZipFile(p)
+          names = set(z.namelist())
+          for need in ['AndroidManifest.xml', 'classes.dex', 'lib/arm64-v8a/libgodot_android.so']:
+              assert need in names, 'missing from APK: ' + need
+          print('APK entries:', len(names), '| assets:', sorted(n for n in names if n.startswith('assets/'))[:8])
+          PY
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose build/android/dandeh-akhar-debug.apk | head -12
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dandeh-akhar-debug-apk
+          path: |
+            build/android/dandeh-akhar-debug.apk
+            build/android/apk.sha256
+          if-no-files-found: error
+
+  screenshots:
+    name: In-engine screenshots (Xvfb/OpenGL)
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Xvfb + Mesa (software GL)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa libfontconfig1
+      - name: Cache Godot editor
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/dandeh-tools/godot
+          key: godot-editor-${{ env.GODOT_VERSION }}-v1
+      - name: Install pinned Godot editor
+        run: bash scripts/ci/setup_godot.sh editor
+      - name: Import project
+        run: |
+          "$GODOT_BIN" --headless --path . --import
+      - name: Capture screens (needs a display, so Xvfb + llvmpipe)
+        run: |
+          rm -rf shots && mkdir -p shots
+          xvfb-run -a -s "-screen 0 1920x1080x24" env LIBGL_ALWAYS_SOFTWARE=1 "$GODOT_BIN" \
+            --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 1920x1080 \
+            --script res://tests/capture_shots.gd
+      - name: List screenshots
+        run: ls -lh shots
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: dandeh-akhar-shots
+          path: shots/*.png
+          if-no-files-found: error

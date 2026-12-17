@@ -1,0 +1,441 @@
+{
+  "opponents": [
+    {
+      "id": "rookie_1",
+      "name_key": "opp_rookie_1_name",
+      "desc_key": "opp_rookie_1_desc",
+      "car_id": "hatch_01",
+      "paint": "teal",
+      "parts": [
+        "intake_cai"
+      ],
+      "tuning": {
+        "final_drive": 4.1,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.34,
+        "launch_offset": -420,
+        "shift_frac": 0.82,
+        "shift_jitter": 0.02,
+        "seed": 92536
+      }
+    },
+    {
+      "id": "rookie_2",
+      "name_key": "opp_rookie_2_name",
+      "desc_key": "opp_rookie_2_desc",
+      "car_id": "coupe_01",
+      "paint": "ivory",
+      "parts": [
+        "tire_street"
+      ],
+      "tuning": {
+        "final_drive": 3.9,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.26,
+        "launch_offset": -180,
+        "shift_frac": 0.87,
+        "shift_jitter": 0.015,
+        "seed": 54274
+      }
+    },
+    {
+      "id": "rookie_3",
+      "name_key": "opp_rookie_3_name",
+      "desc_key": "opp_rookie_3_desc",
+      "car_id": "hatch_01",
+      "paint": "sunset",
+      "parts": [
+        "intake_cai",
+        "exhaust_catback",
+        "tire_street",
+        "drive_shifter",
+        "engine_cam"
+      ],
+      "tuning": {
+        "final_drive": 4.1,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.2,
+        "launch_offset": -60,
+        "shift_frac": 0.9,
+        "shift_jitter": 0.02,
+        "seed": 91636
+      }
+    },
+    {
+      "id": "rookie_4",
+      "name_key": "opp_rookie_4_name",
+      "desc_key": "opp_rookie_4_desc",
+      "car_id": "coupe_01",
+      "paint": "crimson",
+      "parts": [
+        "tire_semi_slick",
+        "tire_street",
+        "intake_cai",
+        "exhaust_catback",
+        "engine_cam",
+        "drive_clutch",
+        "drive_shifter"
+      ],
+      "tuning": {
+        "final_drive": 3.95,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.16,
+        "launch_offset": 60,
+        "shift_frac": 0.93,
+        "shift_jitter": 0.012,
+        "seed": 34039
+      }
+    },
+    {
+      "id": "street_1",
+      "name_key": "opp_street_1_name",
+      "desc_key": "opp_street_1_desc",
+      "car_id": "coupe_01",
+      "paint": "midnight",
+      "parts": [
+        "tire_semi_slick",
+        "tire_street",
+        "intake_cai",
+        "intake_injectors",
+        "exhaust_catback",
+        "exhaust_headers",
+        "engine_cam",
+        "drive_clutch",
+        "drive_shifter",
+        "drive_lsd",
+        "ecu_piggyback",
+        "susp_coilovers"
+      ],
+      "tuning": {
+        "final_drive": 4.0,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.14,
+        "launch_offset": 140,
+        "shift_frac": 0.95,
+        "shift_jitter": 0.012,
+        "seed": 57801
+      }
+    },
+    {
+      "id": "street_2",
+      "name_key": "opp_street_2_name",
+      "desc_key": "opp_street_2_desc",
+      "car_id": "muscle_01",
+      "paint": "ivory",
+      "parts": [
+        "tire_drag_radial",
+        "tire_street",
+        "intake_cai",
+        "intake_injectors",
+        "exhaust_catback",
+        "exhaust_headers",
+        "engine_cam",
+        "drive_clutch",
+        "drive_lsd",
+        "susp_drag_springs",
+        "ecu_piggyback",
+        "engine_pistons"
+      ],
+      "tuning": {
+        "final_drive": 3.8,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.18,
+        "launch_offset": 260,
+        "shift_frac": 0.92,
+        "shift_jitter": 0.018,
+        "seed": 8595
+      }
+    },
+    {
+      "id": "street_3",
+      "name_key": "opp_street_3_name",
+      "desc_key": "opp_street_3_desc",
+      "car_id": "coupe_01",
+      "paint": "teal",
+      "parts": [
+        "tire_drag_radial",
+        "tire_street",
+        "intake_cai",
+        "intake_injectors",
+        "exhaust_catback",
+        "exhaust_headers",
+        "exhaust_downpipe",
+        "engine_cam",
+        "engine_head",
+        "turbo_small",
+        "turbo_intercooler",
+        "cooling_radiator",
+        "drive_clutch",
+        "drive_shifter",
+        "drive_lsd",
+        "ecu_piggyback",
+        "susp_drag_springs"
+      ],
+      "tuning": {
+        "final_drive": 4.05,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.12,
+        "launch_offset": 100,
+        "shift_frac": 0.955,
+        "shift_jitter": 0.01,
+        "seed": 23109
+      }
+    },
+    {
+      "id": "street_4",
+      "name_key": "opp_street_4_name",
+      "desc_key": "opp_street_4_desc",
+      "car_id": "muscle_01",
+      "paint": "crimson",
+      "parts": [
+        "tire_drag_radial",
+        "tire_street",
+        "wheels_forged",
+        "intake_cai",
+        "intake_injectors",
+        "exhaust_catback",
+        "exhaust_headers",
+        "exhaust_downpipe",
+        "engine_cam",
+        "engine_head",
+        "engine_pistons",
+        "turbo_small",
+        "turbo_intercooler",
+        "cooling_radiator",
+        "cooling_oil",
+        "drive_clutch",
+        "drive_shifter",
+        "drive_lsd",
+        "drive_gearbox",
+        "susp_drag_springs",
+        "ecu_piggyback",
+        "ecu_standalone",
+        "ecu_launch",
+        "body_rear_wing"
+      ],
+      "tuning": {
+        "final_drive": 3.75,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.11,
+        "launch_offset": 120,
+        "shift_frac": 0.97,
+        "shift_jitter": 0.008,
+        "seed": 56838
+      }
+    },
+    {
+      "id": "legend_1",
+      "name_key": "opp_legend_1_name",
+      "desc_key": "opp_legend_1_desc",
+      "car_id": "hatch_01",
+      "paint": "midnight",
+      "parts": [
+        "tire_semi_slick",
+        "tire_street",
+        "wheels_forged",
+        "intake_cai",
+        "intake_injectors",
+        "exhaust_catback",
+        "exhaust_headers",
+        "engine_cam",
+        "engine_head",
+        "engine_pistons",
+        "turbo_small",
+        "turbo_intercooler",
+        "cooling_radiator",
+        "cooling_oil",
+        "drive_clutch",
+        "drive_shifter",
+        "drive_lsd",
+        "drive_gearbox",
+        "susp_coilovers",
+        "ecu_piggyback",
+        "ecu_standalone",
+        "ecu_launch",
+        "brake_bbk",
+        "body_light_hood",
+        "body_aero_kit"
+      ],
+      "tuning": {
+        "final_drive": 4.25,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.1,
+        "launch_offset": 60,
+        "shift_frac": 0.965,
+        "shift_jitter": 0.008,
+        "seed": 66029
+      }
+    },
+    {
+      "id": "legend_2",
+      "name_key": "opp_legend_2_name",
+      "desc_key": "opp_legend_2_desc",
+      "car_id": "muscle_01",
+      "paint": "sunset",
+      "parts": [
+        "tire_drag_radial",
+        "tire_street",
+        "wheels_forged",
+        "intake_cai",
+        "intake_injectors",
+        "exhaust_catback",
+        "exhaust_headers",
+        "exhaust_downpipe",
+        "engine_cam",
+        "engine_head",
+        "engine_pistons",
+        "turbo_big",
+        "turbo_intercooler",
+        "cooling_radiator",
+        "cooling_oil",
+        "drive_clutch",
+        "drive_shifter",
+        "drive_lsd",
+        "drive_gearbox",
+        "susp_drag_springs",
+        "ecu_piggyback",
+        "ecu_standalone",
+        "ecu_launch",
+        "brake_bbk",
+        "body_rear_wing",
+        "body_aero_kit"
+      ],
+      "tuning": {
+        "final_drive": 3.7,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.13,
+        "launch_offset": 220,
+        "shift_frac": 0.94,
+        "shift_jitter": 0.012,
+        "seed": 5175
+      }
+    },
+    {
+      "id": "legend_3",
+      "name_key": "opp_legend_3_name",
+      "desc_key": "opp_legend_3_desc",
+      "car_id": "coupe_01",
+      "paint": "ivory",
+      "parts": [
+        "tire_drag_radial",
+        "tire_street",
+        "wheels_forged",
+        "intake_cai",
+        "intake_injectors",
+        "exhaust_catback",
+        "exhaust_headers",
+        "exhaust_downpipe",
+        "engine_cam",
+        "engine_head",
+        "engine_pistons",
+        "turbo_big",
+        "turbo_intercooler",
+        "cooling_radiator",
+        "cooling_oil",
+        "drive_clutch",
+        "drive_shifter",
+        "drive_lsd",
+        "drive_gearbox",
+        "susp_coilovers",
+        "ecu_piggyback",
+        "ecu_standalone",
+        "ecu_launch",
+        "brake_bbk",
+        "body_light_hood",
+        "body_aero_kit",
+        "body_rear_wing"
+      ],
+      "tuning": {
+        "final_drive": 3.95,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.09,
+        "launch_offset": 80,
+        "shift_frac": 0.97,
+        "shift_jitter": 0.006,
+        "seed": 42689
+      }
+    },
+    {
+      "id": "legend_4",
+      "name_key": "opp_legend_4_name",
+      "desc_key": "opp_legend_4_desc",
+      "car_id": "coupe_01",
+      "paint": "crimson",
+      "parts": [
+        "tire_drag_radial",
+        "tire_street",
+        "wheels_forged",
+        "intake_cai",
+        "intake_injectors",
+        "exhaust_catback",
+        "exhaust_headers",
+        "exhaust_downpipe",
+        "engine_cam",
+        "engine_head",
+        "engine_pistons",
+        "turbo_big",
+        "turbo_intercooler",
+        "cooling_radiator",
+        "cooling_oil",
+        "drive_clutch",
+        "drive_shifter",
+        "drive_lsd",
+        "drive_gearbox",
+        "susp_coilovers",
+        "ecu_piggyback",
+        "ecu_standalone",
+        "ecu_launch",
+        "brake_bbk",
+        "body_light_hood",
+        "body_aero_kit",
+        "body_rear_wing",
+        "cos_stripes"
+      ],
+      "tuning": {
+        "final_drive": 4.1,
+        "tire_pressure": 1.0,
+        "boost": 1.0
+      },
+      "ai": {
+        "reaction": 0.08,
+        "launch_offset": 30,
+        "shift_frac": 0.975,
+        "shift_jitter": 0.005,
+        "seed": 72418
+      }
+    }
+  ]
+}

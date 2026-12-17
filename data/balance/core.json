@@ -1,0 +1,103 @@
+{
+  "schema_version": 2,
+  "sim": {
+    "fixed_hz": 60,
+    "air_density": 1.225,
+    "gravity": 9.81,
+    "launch": {
+      "spin_time": 0.58,
+      "spin_grip": 0.52,
+      "bog_time": 0.5,
+      "bog_torque": 0.42,
+      "perfect_grip": 1.08,
+      "max_stage_rpm": 7000.0,
+      "slip_speed_mps": 3.6
+    },
+    "shift": {
+      "min_time": 0.055,
+      "early_frac": 0.55,
+      "early_time": 0.22,
+      "early_torque": 0.62,
+      "overrev_time": 0.3,
+      "auto_frac": 0.955,
+      "downshift_time": 0.07
+    },
+    "traction": {
+      "rear_bias": 0.6,
+      "transfer": 0.11,
+      "transfer_speed": 19.0
+    },
+    "boost": {
+      "gain": 0.78,
+      "lag_base": 0.34,
+      "lag_rpm": 2700.0,
+      "min_rpm": 1200.0
+    },
+    "heat": {
+      "rise": 2.9,
+      "boost_rise": 4.0,
+      "cool": 6.5,
+      "limit": 100.0,
+      "penalty": 0.3,
+      "range": 28.0
+    },
+    "tuning": {
+      "final_drive_min": 3.2,
+      "final_drive_max": 4.9,
+      "tire_pressure_min": 0.85,
+      "tire_pressure_max": 1.15,
+      "pressure_grip_loss_high": 0.9,
+      "pressure_grip_gain_low": 0.35,
+      "pressure_rr_drop_high": 0.6,
+      "pressure_rr_gain_low": 0.8
+    },
+    "wear": {
+      "engine_power_loss": 0.13,
+      "tire_grip_loss": 0.16,
+      "gearbox_time_gain": 0.32,
+      "body_drag_gain": 0.028,
+      "per_race": {
+        "engine": 2.6,
+        "gearbox": 1.5,
+        "tires": 3.4,
+        "body": 1.1
+      },
+      "per_test_run": 0.25,
+      "bonus_shift_wear": 0.5,
+      "penalty_overrev_wear": 0.8
+    }
+  },
+  "economy": {
+    "starting_currency": 1500,
+    "repair_cost_per_wear": {
+      "engine": 2.3,
+      "gearbox": 2.4,
+      "tires": 1.35,
+      "body": 1.6
+    },
+    "series_bonus": {
+      "rookie": 450,
+      "street": 900,
+      "legend": 1600
+    },
+    "test_run_reward": 0,
+    "price_currency_name": "تومان"
+  },
+  "series_unlock_wins": {
+    "rookie": 0,
+    "street": 2,
+    "legend": 3
+  },
+  "worst_start_condition": {
+    "engine": 36,
+    "gearbox": 24,
+    "tires": 40,
+    "body": 28
+  },
+  "bought_condition": {
+    "engine": 18,
+    "gearbox": 10,
+    "tires": 22,
+    "body": 14
+  }
+}
