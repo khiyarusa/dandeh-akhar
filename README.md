@@ -14,6 +14,7 @@
 - **۳ لیگ و ۱۲ رویداد** (لیگ مبتدی، خیابان، افسانه‌ها) با جایزهٔ اولین برد، برد تکراری، جایزهٔ شرکت، ورودیه، جایزهٔ قهرمانی لیگ و رکورد شخصی.
 - **مسابقهٔ درگ**: چراغ درخت، محدودهٔ سبز پرتاب، اسلایدر بزرگ گاز، دکمه‌های بزرگ دنده، حالت دنده‌اتوماتیک، کمک پرتاب، حالت چپ‌دست، رقیب با ویژگی‌های خوانا، بازخورد تصویری/صوتی، صدا و موسیقی تولیدشده، و توضیح «چرا این نتیجه؟».
 - **ذخیرهٔ محلی نسخه‌دار و اتمیک** با پشتیبان‌گیری، بازیابی از فایل خراب و هرگز پاک‌کردن خاموش پیشرفت.
+- **رابط کاربری استودیویی و یک‌دست**: کیت تازه با پنل‌های تخت و گوشه‌گرد، نوار سرصفحهٔ فشرده، تایپوگرافی و فاصله‌گذاری واحد، کارت‌های انتخاب‌شونده با لهجهٔ کهربایی، سوییچ‌های واقعی، اسلایدرهای سفارشی، گیج دور موتور و نوار گاز بازطراحی‌شده، نمودار دینامومتر با محور دور موتور و پس‌زمینهٔ استودیویی؛ چیدمان همهٔ صفحه‌ها از نو روی شبکهٔ ۹۶۰×۵۴۰ چیده شده و با آزمون خودکار چیدمان (سرریز/هم‌پوشانی) کنترل می‌شود.
 - **صفحه‌های کامل**: منو، گاراژ، فروشگاه، تیونینگ، قهرمانی، مسابقه، نتیجه، تنظیمات، درباره/راهنما.
 - **هنر پیکسلی اصلی** که کاملاً با اسکریپت‌های همین مخزن تولید می‌شود؛ هیچ تصویر یا صدای بیرونی در بازی نیست.
 
@@ -27,7 +28,7 @@
 
 ## تصاویر (اسکرین‌شات واقعی از موتور بازی)
 
-آخرین بیلد سبز CI: [Actions run 50063273131 / commit 34f1025](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50063273131)
+آخرین بیلد سبز CI: [Actions run 50078963223 / commit d9aae78](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50078963223)
 
 | منو | گاراژ |
 |---|---|
@@ -59,6 +60,7 @@ python3 tools/artgen/verify_assets.py          # قطعی‌بودن خط تول
 godot --headless --path . --import
 godot --headless --path . --script res://tests/test_runner.gd   # داده، شبیه‌سازی، ذخیره، اقتصاد، یکپارچگی
 godot --headless --path . --script res://tests/ui_smoke.gd      # همهٔ صفحه‌ها + یک مسابقهٔ کامل + نتیجه
+godot --headless --path . --script res://tests/layout_audit.gd  # سرریز از کادر و هم‌پوشانی بلوک‌ها در همهٔ صفحه‌ها و حالت‌ها
 ```
 
 در CI همین‌ها به‌اضافهٔ ساخت APK و گرفتن اسکرین‌شات اجرا می‌شوند. آنچه روی دستگاه واقعی آزموده نشده (نصب، شکل‌دهی فارسی روی سخت‌افزار، مالتی‌تاچ، عملکرد GPU) در گزارش‌ها صریحاً «آزموده‌نشده» علامت می‌خورد.
@@ -73,4 +75,4 @@ godot --headless --path . --script res://tests/ui_smoke.gd      # همهٔ صف�
 
 ## English (brief)
 
-Dandeh Akhar is an offline, Persian-first, 2D side-view drag-racing game for Android with car restoration, 32 upgrade parts, readable tuning, 12 events across 3 leagues, local deterministic AI, atomic versioned saves, original procedurally generated pixel art/audio, and a fully headless-tested simulation. Godot 4.8, Compatibility renderer, ARM64. Build the debug APK with the **CI** GitHub Actions workflow; no Android build runs on the development host. No ads, accounts, IAP, analytics or network access. Created by Amin — @mozrd.
+Dandeh Akhar is an offline, Persian-first, 2D side-view drag-racing game for Android with car restoration, 32 upgrade parts, readable tuning, 12 events across 3 leagues, local deterministic AI, atomic versioned saves, original procedurally generated pixel art/audio, a studio-style flat RTL interface, and a fully headless-tested simulation and layout. Godot 4.8, Compatibility renderer, ARM64. Build the debug APK with the **CI** GitHub Actions workflow; no Android build runs on the development host. No ads, accounts, IAP, analytics or network access. Created by Amin — @mozrd.

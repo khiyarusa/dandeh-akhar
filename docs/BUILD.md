@@ -17,10 +17,12 @@ python3 tools/artgen/verify_assets.py
 godot --headless --path . --import
 godot --headless --path . --script res://tests/test_runner.gd
 godot --headless --path . --script res://tests/ui_smoke.gd
+godot --headless --path . --script res://tests/layout_audit.gd
 ```
 
 `test_runner.gd` covers: data integrity, deterministic simulation (30/60/120 fps), tuning/wear/parts physics, launch and shift penalties, save roundtrip/migration/truncation/corruption/backup recovery/unwritable destination, economy and event rules, full race integration, static checks (forbidden strings, script loads, literal localization keys) and localization/placeholder checks.
 `ui_smoke.gd` instantiates every screen, walks all 32 shop part details, all garage systems, tuning sliders, events, modal/toast, drives a complete test-lane race through finish + result screen, checks the save, checks stage scaling at 16:9/20:9/4:3 and asserts no missing localization keys.
+`layout_audit.gd` builds every screen and state (menu, 4 garage systems, all 12 shop categories and 32 part details, 3 leagues × events, tuning, settings, about, race countdown + mid-race, result test/win/lose) in a 960×540 stage and fails if any visible control (cars excluded) leaves the stage or if two top-level blocks overlap. It runs in the CI `test` job.
 `verify_assets.py` regenerates all art/audio in a temp dir and compares SHA-256 hashes with committed files (currently 201 generated files + 3 preview files), validates manifest references, referenced-part icons, image dimensions and wheel bounds.
 
 ## GitHub Actions
@@ -33,10 +35,11 @@ godot --headless --path . --script res://tests/ui_smoke.gd
    `GODOT_ANDROID_KEYSTORE_RELEASE_BASE64`, `_USER`, `_PASSWORD`, `_ALIAS`, `_KEY_PASSWORD`, `_VERSION_CODE`.
    The workflow decodes the keystore into the ephemeral runner, patches preset 1 (`Android Release AAB`) in the CI workspace only, exports with `--export-release`, uploads the AAB artifact. It never creates a GitHub Release or publishes anywhere and is not exposed to pull requests from forks.
 
-## Verified CI run (final)
-- Run [50063273131](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50063273131) on commit `34f1025`: all three jobs green.
-- `dandeh-akhar-debug-apk` artifact 17120588643 — APK 29,519,253 bytes, SHA-256 `9d78ddb1c7f3ac576301ad72009a26330c307e36071c816edbe10dba4b3914c8`; zip check includes AndroidManifest.xml, classes.dex, lib/arm64-v8a/libgodot_android.so; `apksigner verify` passes.
-- `dandeh-akhar-shots` artifact 17122010980 — 10 PNGs at 1920×1080, committed in `docs/screenshots/`.
+## Verified CI run (final, UI 2.0)
+- Run [50078963223](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50078963223) on commit `d9aae78`: all three jobs green (test incl. layout audit, screenshots, Android debug APK).
+- `dandeh-akhar-debug-apk` artifact 17129155663 — APK 29,556,590 bytes, SHA-256 `2857dec32de04c2ecc7e07791eae794d8585b13f331dfd14a86f30d27db127fa`; zip check includes AndroidManifest.xml, classes.dex, lib/arm64-v8a/libgodot_android.so; `apksigner verify` passes.
+- `dandeh-akhar-shots` artifact 17127069714 — 10 PNGs at 1920×1080, committed in `docs/screenshots/`.
+- `docs/` carries a `.gdignore` so committed screenshots are not imported into the Godot project or APK.
 - Art preview workflow stays manual; the determinism/validation script already runs in CI test.
 
 ## Android specifics
