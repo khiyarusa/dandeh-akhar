@@ -35,10 +35,10 @@ godot --headless --path . --script res://tests/layout_audit.gd
    `GODOT_ANDROID_KEYSTORE_RELEASE_BASE64`, `_USER`, `_PASSWORD`, `_ALIAS`, `_KEY_PASSWORD`, `_VERSION_CODE`.
    The workflow decodes the keystore into the ephemeral runner, patches preset 1 (`Android Release AAB`) in the CI workspace only, exports with `--export-release`, uploads the AAB artifact. It never creates a GitHub Release or publishes anywhere and is not exposed to pull requests from forks.
 
-## Verified CI run (final, UI 2.0)
-- Run [50078963223](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50078963223) on commit `d9aae78`: all three jobs green (test incl. layout audit, screenshots, Android debug APK).
-- `dandeh-akhar-debug-apk` artifact 17129155663 — APK 29,556,590 bytes, SHA-256 `2857dec32de04c2ecc7e07791eae794d8585b13f331dfd14a86f30d27db127fa`; zip check includes AndroidManifest.xml, classes.dex, lib/arm64-v8a/libgodot_android.so; `apksigner verify` passes.
-- `dandeh-akhar-shots` artifact 17127069714 — 10 PNGs at 1920×1080, committed in `docs/screenshots/`.
+## Verified CI run (final, UI 2.0 + Art 2.0)
+- Run [50143107871](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50143107871) on commit `c11f4f7`: all three jobs green (test incl. asset determinism + layout audit, screenshots, Android debug APK).
+- `dandeh-akhar-debug-apk` artifact 17159010620 — APK 30,942,236 bytes, SHA-256 `b4c8758994580ef86b71801ea814c40b2ccfe043d5797dcf003041aab6c7e694`; zip check includes AndroidManifest.xml, classes.dex, lib/arm64-v8a/libgodot_android.so; `apksigner verify` passes.
+- `dandeh-akhar-shots` artifact 17158731005 — 10 PNGs at 1920×1080, committed in `docs/screenshots/`.
 - `docs/` carries a `.gdignore` so committed screenshots are not imported into the Godot project or APK.
 - Art preview workflow stays manual; the determinism/validation script already runs in CI test.
 
