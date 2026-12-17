@@ -76,10 +76,16 @@ static func init() -> void:
 	theme.set_color("font_color", "Label", CREAM)
 	theme.set_stylebox("panel", "PanelContainer", sbox("ui_panel"))
 	theme.set_stylebox("panel", "Panel", sbox("ui_panel"))
-	# sliders
-	theme.set_stylebox("slider", "HSlider", sbox("ui_slider_track"))
-	theme.set_stylebox("grabber_area", "HSlider", sbox("ui_slider_fill"))
-	theme.set_stylebox("grabber_area_highlight", "HSlider", sbox("ui_slider_fill"))
+	# sliders (flat bars render reliably at every container height)
+	var hs_track := StyleBoxFlat.new()
+	hs_track.bg_color = Color("#0b0f16"); hs_track.border_color = Color("#3a4860"); hs_track.set_border_width_all(1)
+	hs_track.set_corner_radius_all(5); hs_track.content_margin_top = 6; hs_track.content_margin_bottom = 6
+	var hs_fill := StyleBoxFlat.new()
+	hs_fill.bg_color = Color("#e0902f"); hs_fill.border_color = Color("#ffd58c"); hs_fill.border_width_top = 1
+	hs_fill.set_corner_radius_all(5); hs_fill.content_margin_top = 6; hs_fill.content_margin_bottom = 6
+	theme.set_stylebox("slider", "HSlider", hs_track)
+	theme.set_stylebox("grabber_area", "HSlider", hs_fill)
+	theme.set_stylebox("grabber_area_highlight", "HSlider", hs_fill)
 	var grab: Texture2D = load("res://assets/generated/ui/ui_slider_grabber.png")
 	theme.set_icon("grabber", "HSlider", grab)
 	theme.set_icon("grabber_highlight", "HSlider", grab)

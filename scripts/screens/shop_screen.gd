@@ -52,7 +52,12 @@ func _build() -> void:
 	info.position = Vector2(316, 140); info.size = Vector2(628, 20)
 	add_child(info)
 
-	# ---------------- part cards
+	# ---------------- part cards (dark backing so empty grid slots stay readable)
+	var backing := Panel.new()
+	backing.add_theme_stylebox_override("panel", UiKit.sbox("ui_panel_soft"))
+	backing.position = Vector2(10, 160); backing.size = Vector2(586, 232)
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(backing)
 	var area_x := 16.0
 	var area_y := 164.0
 	var card_w := 282.0

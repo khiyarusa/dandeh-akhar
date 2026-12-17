@@ -132,7 +132,7 @@ func _build() -> void:
 	var wear := float(cond.get(sys, 0.0))
 	var cost: int = app.profile.repair_cost(cid, sys)
 	var ip := UiKit.panel("ui_panel")
-	ip.position = Vector2(18, 454); ip.size = Vector2(536, 76)
+	ip.position = Vector2(18, 452); ip.size = Vector2(536, 86)
 	add_child(ip)
 	var ih := UiKit.hbox(12)
 	ip.add_child(ih)
