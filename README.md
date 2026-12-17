@@ -27,7 +27,7 @@
 
 ## تصاویر (اسکرین‌شات واقعی از موتور بازی)
 
-آخرین بیلد سبز CI: [Actions run 50060594106 / commit 34f1025](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50063273131)
+آخرین بیلد سبز CI: [Actions run 50063273131 / commit 34f1025](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50063273131)
 
 | منو | گاراژ |
 |---|---|

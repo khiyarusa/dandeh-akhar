@@ -16,7 +16,7 @@
 
 ## Final CI verification
 - Workflow **CI**, run [50063273131](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50063273131), commit `34f1025`, **success** (all jobs: test, Android debug APK, in-engine screenshots).
-- APK artifact `dandeh-akhar-debug-apk` (id 17120588643): `dandeh-akhar-debug.apk` = 29,519,253 bytes; SHA-256 `27aed21e2dd3e33b10768c2010a60a13821da9ae315a68d76022375644b290ef`.
+- APK artifact `dandeh-akhar-debug-apk` (id 17120588643): `dandeh-akhar-debug.apk` = 29,519,253 bytes; SHA-256 `9d78ddb1c7f3ac576301ad72009a26330c307e36071c816edbe10dba4b3914c8`.
 - Screenshots artifact `dandeh-akhar-shots` (id 17122010980); the same 10 PNGs are committed under `docs/screenshots/`.
 - Art preview workflow (`art-preview.yml`) is manual; it was not run as a separate job because `verify_assets.py` runs on every CI test job and passes.
 

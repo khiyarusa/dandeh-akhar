@@ -35,7 +35,7 @@ godot --headless --path . --script res://tests/ui_smoke.gd
 
 ## Verified CI run (final)
 - Run [50063273131](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50063273131) on commit `34f1025`: all three jobs green.
-- `dandeh-akhar-debug-apk` artifact 17120588643 — APK 29,519,253 bytes, SHA-256 `27aed21e2dd3e33b10768c2010a60a13821da9ae315a68d76022375644b290ef`; zip check includes AndroidManifest.xml, classes.dex, lib/arm64-v8a/libgodot_android.so; `apksigner verify` passes.
+- `dandeh-akhar-debug-apk` artifact 17120588643 — APK 29,519,253 bytes, SHA-256 `9d78ddb1c7f3ac576301ad72009a26330c307e36071c816edbe10dba4b3914c8`; zip check includes AndroidManifest.xml, classes.dex, lib/arm64-v8a/libgodot_android.so; `apksigner verify` passes.
 - `dandeh-akhar-shots` artifact 17122010980 — 10 PNGs at 1920×1080, committed in `docs/screenshots/`.
 - Art preview workflow stays manual; the determinism/validation script already runs in CI test.
 
