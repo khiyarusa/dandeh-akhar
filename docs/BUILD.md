@@ -5,7 +5,7 @@
   SHA-256 `df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893`.
 - Export templates `Godot_v4.8-stable_export_templates.tpz`.
   SHA-256 `b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78`.
-- CI: Temurin JDK 17, Android SDK `platforms;android-36`, `build-tools;36.1.0`, `platform-tools`.
+- CI: Temurin JDK 17, runner Android SDK located via `$ANDROID_HOME`/`/usr/local/lib/android/sdk`, `sdkmanager` from the preinstalled cmdline-tools installs `platforms;android-36`, `build-tools;36.1.0`, `platform-tools`. (The `android-actions/setup-android` action is not used: it tries to install the retired `tools` package.)
   Debug APK uses Godot's prebuilt export template (no Gradle/NDK compile). Release AAB (manual only) additionally uses `ndk;28.1.13356709` and `cmake;3.10.2.4988404`.
 - Scripts: `scripts/ci/setup_godot.sh editor|templates|all` download and verify the editor/templates.
 
