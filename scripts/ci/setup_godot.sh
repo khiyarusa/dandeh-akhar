@@ -6,6 +6,7 @@ MODE="${1:-editor}"
 VER="${GODOT_VERSION:-4.8-stable}"
 EDITOR_DIR="${GODOT_EDITOR_DIR:-$HOME/.local/share/dandeh-tools/godot}"
 TEMPLATE_DIR="${GODOT_TEMPLATE_DIR:-$HOME/.local/share/godot/export_templates/${VER/-stable/.stable}}"
+export EDITOR_DIR TEMPLATE_DIR VER
 BASE="https://github.com/godotengine/godot/releases/download/${VER}"
 
 if [ "$MODE" = "editor" ] || [ "$MODE" = "all" ]; then
