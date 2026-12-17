@@ -59,24 +59,31 @@ func _build() -> void:
 
 	# ---------------- left: stage with the car and wear pins
 	var stage := Panel.new()
-	stage.add_theme_stylebox_override("panel", UiKit.sbox("ui_stage"))
+	stage.add_theme_stylebox_override("panel", UiKit._flat(Color(0, 0, 0, 0), Color("#33466a"), 14, 0, 0, 1, 10))
 	stage.position = Vector2(16, 62); stage.size = Vector2(570, 264)
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(stage)
+	var bay := TextureRect.new()
+	bay.texture = UiKit.tex("bg/bay.png")
+	bay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bay.stretch_mode = TextureRect.STRETCH_SCALE
+	bay.position = Vector2(2, 2); bay.size = Vector2(566, 260)
+	bay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(bay)
 
 	var glow := TextureRect.new()
 	glow.texture = UiKit.tex("ui/ui_glow.png")
 	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glow.position = Vector2(30, 52); glow.size = Vector2(510, 200)
-	glow.modulate = Color(1, 0.82, 0.58, 0.2)
+	glow.position = Vector2(40, 56); glow.size = Vector2(490, 170)
+	glow.modulate = Color(1, 0.82, 0.58, 0.12)
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(glow)
 
 	var shadow := TextureRect.new()
 	shadow.texture = UiKit.tex("ui/ui_glow.png")
 	shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shadow.position = Vector2(80, 222); shadow.size = Vector2(410, 42)
-	shadow.modulate = Color(0, 0, 0, 0.55)
+	shadow.position = Vector2(104, 210); shadow.size = Vector2(362, 30)
+	shadow.modulate = Color(0, 0, 0, 0.62)
 	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(shadow)
 

@@ -2,7 +2,7 @@
 from __future__ import annotations
 import math, random
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from .lib.pixel import rgb, rgba, mix, clamp, lerp, bayer, vgrad, save_png
 
 W, H = 960, 540
@@ -620,3 +620,135 @@ def make_track(out_dir, save_fn=save_png):
 
 def make_previews(path_cars, path_parts=None):
     pass
+
+# ------------------------------------------------------------------ garage bay stage (570x264)
+def make_bay(path):
+    """Moody showroom bay used behind the car on the Garage and Tuning screens."""
+    BW, BH = 570, 264
+    rnd = random.Random(4242)
+    img = Image.new("RGBA", (BW, BH), rgba("#0b0f18"))
+    arr = np.zeros((BH, BW, 4), dtype=np.float32)
+
+    # upper wall gradient + ribbed roller shutter
+    for y in range(0, 160):
+        t = y / 159.0
+        c0 = np.array(rgb("#121a2b"), dtype=np.float32)
+        c1 = np.array(rgb("#0a0f19"), dtype=np.float32)
+        col = c0 + (c1 - c0) * t
+        arr[y, :, :3] = col
+        arr[y, :, 3] = 255
+    # floor gradient
+    for y in range(156, BH):
+        t = (y - 156) / float(BH - 156)
+        c0 = np.array(rgb("#1a1f2c"), dtype=np.float32)
+        c1 = np.array(rgb("#0b0e15"), dtype=np.float32)
+        col = c0 + (c1 - c0) * (t ** 0.8)
+        arr[y, :, :3] = col
+        arr[y, :, 3] = 255
+    yy, xx = np.mgrid[0:BH, 0:BW].astype(np.float32)
+
+    # warm spot light pools on floor
+    for (cx, cy, rx, ry, k) in [(285, 212, 240, 40, 0.30), (130, 204, 120, 26, 0.14), (445, 204, 120, 26, 0.14)]:
+        g = np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2))
+        arr[:, :, 0] += g * 255 * k
+        arr[:, :, 1] += g * 176 * k
+        arr[:, :, 2] += g * 84 * k
+
+    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+    d = ImageDraw.Draw(img, "RGBA")
+
+    # roller shutter slats
+    for y in range(20, 152, 11):
+        d.rectangle([24, y, 546, y + 10], fill=(17, 24, 38, 255))
+        d.line([(24, y), (546, y)], fill=(38, 50, 72, 255))
+        d.line([(24, y + 9), (546, y + 9)], fill=(8, 12, 20, 255))
+    # side columns (brick strips)
+    pal = ["#1a1c25", "#161821", "#1e2029", "#14161e"]
+    for x0 in (0, 548):
+        d.rectangle([x0, 0, x0 + 22, 160], fill="#0c0e15")
+        row = 0
+        for by in range(0, 162, 8):
+            off = 0 if row % 2 == 0 else 8
+            for bx in range(x0 - off, x0 + 22, 16):
+                c = rnd.choice(pal)
+                cx0, cx1 = max(x0, bx + 1), min(x0 + 21, bx + 14)
+                if cx1 > cx0:
+                    d.rectangle([cx0, by + 1, cx1, by + 6], fill=c)
+            row += 1
+        d.line([(x0 + (22 if x0 == 0 else 0), 0), (x0 + (22 if x0 == 0 else 0), 160)], fill="#070a10", width=2)
+    # top housing beam
+    d.rectangle([0, 0, BW, 18], fill="#0d111b")
+    d.line([(0, 18), (BW, 18)], fill="#28344b")
+    for bx in range(14, BW, 38):
+        d.rectangle([bx, 6, bx + 3, 9], fill="#3a4a66")
+    # shutter bottom rail
+    d.rectangle([24, 148, 546, 156], fill="#0a0d14")
+    d.line([(24, 148), (546, 148)], fill="#2b3a52")
+
+    # floor seams in perspective (vanishing point at 285, 120)
+    for k in range(-3, 4):
+        x_bot = 285 + k * 150
+        d.line([(285 + k * 30, 157), (x_bot, BH - 1)], fill=(38, 46, 62, 110), width=1)
+    for y, a in [(170, 46), (186, 38), (206, 30), (230, 22), (250, 16)]:
+        d.line([(0, y), (BW, y)], fill=(50, 60, 78, a), width=1)
+    d.line([(0, 157), (BW, 157)], fill=(46, 58, 78, 210), width=2)
+
+    # light cones from two hanging lamps
+    cone = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(cone, "RGBA")
+    for (lx, spread, alpha) in [(130, 190, 16), (445, 190, 16)]:
+        for step in range(6):
+            f0 = step / 6.0
+            f1 = (step + 1) / 6.0
+            top_y = 40 + f0 * 130
+            bot_y = 40 + f1 * 130
+            w0 = 18 + spread * f0
+            w1 = 18 + spread * f1
+            cd.polygon([(lx - w0, top_y), (lx + w0, top_y), (lx + w1 * 0.78, bot_y), (lx - w1 * 0.78, bot_y)],
+                       fill=(255, 198, 120, int(alpha * (1.0 - f0 * 0.35))))
+    cone = cone.filter(ImageFilter.GaussianBlur(9))
+    img.alpha_composite(cone)
+    d = ImageDraw.Draw(img, "RGBA")
+
+    # lamps
+    for lx in (130, 445):
+        d.line([(lx, 18), (lx, 30)], fill="#06080d", width=2)
+        d.polygon([(lx - 22, 42), (lx - 8, 28), (lx + 8, 28), (lx + 22, 42)], fill="#131a28")
+        d.line([(lx - 22, 42), (lx - 8, 28), (lx + 8, 28), (lx + 22, 42)], fill="#3a4b66")
+        d.rectangle([lx - 16, 40, lx + 16, 44], fill="#ffd98e")
+        d.rectangle([lx - 10, 41, lx + 10, 43], fill="#fff6dc")
+
+    # ceiling pipes
+    d.line([(24, 13), (546, 13)], fill="#1c2638", width=3)
+    d.line([(24, 12), (546, 12)], fill="#3d4d6a", width=1)
+
+    # tyre stack (left corner) and tool chest (right corner)
+    for ty in (214, 200, 188):
+        d.ellipse([2, ty - 10, 32, ty + 12], fill="#0c0e13", outline="#222833")
+        d.ellipse([8, ty - 5, 26, ty + 6], fill="#141821")
+        d.arc([2, ty - 10, 32, ty + 12], 200, 320, fill="#4a5262", width=2)
+    d.rectangle([540, 176, 570, 250], fill="#4a1b20")
+    d.rectangle([543, 180, 570, 196], fill="#64262c")
+    d.rectangle([543, 200, 570, 216], fill="#64262c")
+    d.rectangle([543, 220, 570, 238], fill="#64262c")
+    for ry in (188, 208, 229):
+        d.rectangle([548, ry, 566, ry + 2], fill="#c8ccd4")
+    d.line([(540, 176), (540, 250)], fill="#1a0a0d", width=2)
+
+    # soft oil stain + dust motes
+    stain = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+    ImageDraw.Draw(stain, "RGBA").ellipse([190, 204, 386, 228], fill=(0, 0, 0, 64))
+    img.alpha_composite(stain.filter(ImageFilter.GaussianBlur(6)))
+    d = ImageDraw.Draw(img, "RGBA")
+    for _ in range(46):
+        mx, my = rnd.randint(40, 530), rnd.randint(48, 190)
+        near_lamp = min(abs(mx - 130), abs(mx - 445))
+        if near_lamp < 70 and rnd.random() < 0.6:
+            a = rnd.randint(26, 74)
+            d.point((mx, my), fill=(255, 228, 180, a))
+    # vignette + edge frame (blends with rounded UI panels)
+    img = vignette(img, 0.46, 1.35)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rectangle([0, 0, BW - 1, BH - 1], outline=(10, 14, 22, 255), width=2)
+    save_png(img, path)
+

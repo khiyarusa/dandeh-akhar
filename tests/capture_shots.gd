@@ -102,7 +102,7 @@ func _run() -> void:
 		race._slider.value = float(race.get("_auto_launch_thr"))
 	await _wait(1.45)
 	await _shot("08_race_countdown")
-	await _wait(5.9)
+	await _wait(2.0)
 	await _shot("09_race")
 	var guard := 0
 	while guard < 120 and main.current_name == "race":

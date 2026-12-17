@@ -78,6 +78,7 @@ def generate(out_dir, previews_dir, skip_audio=False, car_ids=None):
     # UI textures + icons
     ui_dir = P("ui")
     uiart.make_ui_textures(ui_dir)
+    uiart.make_fx_textures(ui_dir)
     manifest["ui"] = sorted(f for f in os.listdir(ui_dir) if f.endswith(".png"))
     icdir = P("ui")
     for n in uiart.make_ui_icons(icdir):
@@ -95,9 +96,10 @@ def generate(out_dir, previews_dir, skip_audio=False, car_ids=None):
     bgdir = os.path.join(out_dir, "bg")
     os.makedirs(bgdir, exist_ok=True)
     scenes.make_garage(os.path.join(bgdir, "garage.png"))
+    scenes.make_bay(os.path.join(bgdir, "bay.png"))
     scenes.make_track(bgdir, save_png)
-    manifest["bg"] = {"garage": "bg/garage.png", "sky": "bg/bg_sky.png", "far": "bg/bg_far.png", "mid": "bg/bg_mid.png",
-                      "near": "bg/bg_near.png", "road": "bg/bg_road.png", "gantry": "bg/gantry.png"}
+    manifest["bg"] = {"garage": "bg/garage.png", "bay": "bg/bay.png", "sky": "bg/bg_sky.png", "far": "bg/bg_far.png",
+                      "mid": "bg/bg_mid.png", "near": "bg/bg_near.png", "road": "bg/bg_road.png", "gantry": "bg/gantry.png"}
     # audio
     if not skip_audio:
         adir = os.path.join(out_dir, "audio")

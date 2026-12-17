@@ -1,9 +1,11 @@
 class_name CarView
 extends Control
-## Draws a layered pixel car with separate spinning wheels, overlays and grime.
+## Draws a layered illustrated car with separate spinning wheels, overlays and
+## grime. Supports body pitch (squat/dive), wheel spin blur and exhaust flames.
 
 const W := 480.0
 const H := 200.0
+const WHEEL_R := 41.0
 
 var car_id := ""
 var paint_id := "sunset"
@@ -15,6 +17,12 @@ var bob_amp := 1.4              # pixels; 0 = still
 var bob_speed := 1.7
 var glow := false
 
+# visual physics / effects
+var body_pitch := 0.0           # radians, positive = nose up (launch squat)
+var pitch_pivot := Vector2(118.0, 182.0)   # rear wheel ground contact by default
+var flame_time := 0.0           # seconds of exhaust backfire remaining
+var wheel_blur := true
+
 var _body: Texture2D
 var _wheel: Texture2D
 var _overlay_tex: Array = []
@@ -24,6 +32,8 @@ var _wheel_size := Vector2(96, 96)
 var _angle := 0.0
 var _phase := 0.0
 var _loaded := false
+var _flame_t := 0.0
+var _flame_seed := 0.0
 
 
 func _ready() -> void:
@@ -31,6 +41,7 @@ func _ready() -> void:
 	size = Vector2(W, H)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = false
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	set_process(true)
 
 
@@ -81,8 +92,8 @@ func apply_look(look: Dictionary) -> void:
 	paint_id = new_paint
 	overlays = new_overlays.duplicate()
 	sport_wheels = new_sport
+	_flame_seed = float(cid.hash() % 97) * 0.13
 	_load_textures()
-	queue_redraw()
 
 
 func _load_textures() -> void:
@@ -95,12 +106,39 @@ func _load_textures() -> void:
 	_grime = UiKit.tex(meta["grime"])
 	_wheel_positions = meta["wheel_positions"]
 	_wheel_size = Vector2(meta["wheel_size"][0], meta["wheel_size"][1])
+	# pitch around the rear wheel's ground contact point
+	if _wheel_positions.size() > 0:
+		pitch_pivot = Vector2(float(_wheel_positions[0][0]), float(_wheel_positions[0][1]) + WHEEL_R)
 	_overlay_tex.clear()
 	for layer in overlays:
 		var rel := str(meta["overlay"]).format({"layer": layer, "paint": paint_id})
 		if ResourceLoader.exists("res://assets/generated/" + rel):
 			_overlay_tex.append(UiKit.tex(rel))
 	_loaded = true
+	queue_redraw()
+
+
+func trigger_flame(secs: float = 0.14) -> void:
+	flame_time = secs
+	_flame_t = secs
+	queue_redraw()
+
+
+func rear_wheel_ground() -> Vector2:
+	## Local position of the rear tyre contact patch (in sprite pixels).
+	if _wheel_positions.size() > 0:
+		return Vector2(float(_wheel_positions[0][0]), float(_wheel_positions[0][1]) + WHEEL_R)
+	return Vector2(118.0, 182.0)
+
+
+func front_wheel_ground() -> Vector2:
+	if _wheel_positions.size() > 1:
+		return Vector2(float(_wheel_positions[1][0]), float(_wheel_positions[1][1]) + WHEEL_R)
+	return Vector2(372.0, 182.0)
+
+
+func exhaust_local() -> Vector2:
+	return Vector2(29.0, 166.0)
 
 
 func _process(delta: float) -> void:
@@ -111,6 +149,10 @@ func _process(delta: float) -> void:
 	if bob_amp > 0.001:
 		_phase = fmod(_phase + delta * bob_speed, TAU * 1000.0)
 		changed = true
+	if flame_time > 0.0:
+		flame_time = maxf(0.0, flame_time - delta)
+		_flame_t = flame_time
+		changed = true
 	if changed:
 		queue_redraw()
 
@@ -119,15 +161,53 @@ func _draw() -> void:
 	if not _loaded or _body == null:
 		return
 	var bob := sin(_phase) * bob_amp
-	var base := Vector2(0.0, bob)
+	var tsec := Time.get_ticks_msec() * 0.001
 	# wheels first (behind the body, revealed through arch holes)
 	for wp in _wheel_positions:
-		var pos := base + Vector2(float(wp[0]), float(wp[1]))
+		var pos := Vector2(float(wp[0]), float(wp[1]) + bob)
 		draw_set_transform(pos, _angle, Vector2.ONE)
 		draw_texture(_wheel, -_wheel_size * 0.5)
+		# circular motion blur ring at speed
+		if wheel_blur and absf(wheel_speed) > 26.0:
+			var k := clampf((absf(wheel_speed) - 26.0) / 70.0, 0.0, 1.0)
+			draw_arc(Vector2.ZERO, WHEEL_R - 8.0, 0.0, TAU, 28, Color(0.75, 0.82, 0.9, 0.10 * k), 7.0, true)
+			draw_arc(Vector2.ZERO, WHEEL_R - 16.0, 0.0, TAU, 22, Color(0.85, 0.9, 0.96, 0.08 * k), 5.0, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_texture(_body, base)
+	# body (pitching around the rear contact patch for squat / dive)
+	var pivot := pitch_pivot
+	draw_set_transform(pivot + Vector2(0.0, bob), -body_pitch, Vector2.ONE)
+	draw_texture(_body, -pivot)
 	for t in _overlay_tex:
-		draw_texture(t, base)
+		draw_texture(t, -pivot)
 	if _grime != null and grime_opacity > 0.01:
-		draw_texture(_grime, base, Color(1, 1, 1, grime_opacity))
+		draw_texture(_grime, -pivot, Color(1, 1, 1, grime_opacity))
+	# exhaust backfire flame (drawn in body space so it follows pitch)
+	if flame_time > 0.0:
+		_draw_flame(pivot, bob, tsec)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_flame(pivot: Vector2, bob: float, tsec: float) -> void:
+	var lf := clampf(flame_time / 0.14, 0.0, 1.0)
+	var wob := sin(tsec * 46.0 + _flame_seed) * 0.5 + sin(tsec * 71.0 + _flame_seed * 2.0) * 0.5
+	var tip := exhaust_local()
+	var base := pivot + Vector2(0.0, bob)
+	var p0 := tip - pivot
+	# flame shoots backwards (to the left) from the exhaust tip
+	var length := (18.0 + 10.0 * lf) * (0.85 + 0.15 * wob)
+	draw_circle(base + p0, 16.0 * lf, Color(1.0, 0.62, 0.22, 0.20 * lf))
+	var outer := PackedVector2Array([
+		base + p0 + Vector2(2.0, 0.0),
+		base + p0 + Vector2(-length * 0.45, -5.5 - 1.5 * wob),
+		base + p0 + Vector2(-length, 0.5 + 1.8 * wob),
+		base + p0 + Vector2(-length * 0.45, 5.5 - 1.5 * wob),
+	])
+	draw_colored_polygon(outer, Color(1.0, 0.45, 0.12, 0.92 * lf))
+	var inner := PackedVector2Array([
+		base + p0 + Vector2(1.0, 0.0),
+		base + p0 + Vector2(-length * 0.30, -2.8),
+		base + p0 + Vector2(-length * 0.66, 0.4 + 0.8 * wob),
+		base + p0 + Vector2(-length * 0.30, 2.8),
+	])
+	draw_colored_polygon(inner, Color(1.0, 0.92, 0.62, 0.96 * lf))
+	draw_circle(base + p0 + Vector2(-1.0, 0.0), 2.6 * lf, Color(1, 1, 1, 0.85 * lf))

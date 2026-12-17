@@ -13,6 +13,7 @@
   "win": "audio/win.wav"
  },
  "bg": {
+  "bay": "bg/bay.png",
   "far": "bg/bg_far.png",
   "gantry": "bg/gantry.png",
   "garage": "bg/garage.png",
@@ -48,11 +49,11 @@
    "wheel_positions": [
     [
      118,
-     142
+     141
     ],
     [
      372,
-     142
+     141
     ]
    ],
    "wheel_size": [
@@ -87,11 +88,11 @@
    "wheel_positions": [
     [
      112,
-     142
+     141
     ],
     [
-     326,
-     142
+     338,
+     141
     ]
    ],
    "wheel_size": [
@@ -125,12 +126,12 @@
    "wheel": "cars/muscle_01/wheel.png",
    "wheel_positions": [
     [
-     120,
-     142
+     116,
+     141
     ],
     [
-     384,
-     142
+     386,
+     141
     ]
    ],
    "wheel_size": [
@@ -152,6 +153,7 @@
   "audio/shift.wav",
   "audio/squeal_loop.wav",
   "audio/win.wav",
+  "bg/bay.png",
   "bg/bg_far.png",
   "bg/bg_mid.png",
   "bg/bg_near.png",
@@ -281,6 +283,9 @@
   "parts/part_turbo_big.png",
   "parts/part_wheel.png",
   "parts/part_wing.png",
+  "ui/fx_glow.png",
+  "ui/fx_smoke.png",
+  "ui/fx_streak.png",
   "ui/ic_auto.png",
   "ui/ic_back.png",
   "ui/ic_car.png",
@@ -388,6 +393,9 @@
   "wing": "parts/part_wing.png"
  },
  "ui": [
+  "fx_glow.png",
+  "fx_smoke.png",
+  "fx_streak.png",
   "ui_bar_bg.png",
   "ui_bar_fill.png",
   "ui_bar_fill_green.png",

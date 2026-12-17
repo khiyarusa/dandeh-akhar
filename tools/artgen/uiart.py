@@ -1,5 +1,6 @@
 """UI 9-patch textures, part icons, small UI icons and app icon candidates."""
 from __future__ import annotations
+import numpy as np
 import math, os, random, zlib
 from PIL import Image, ImageDraw, ImageFilter
 from .lib.pixel import rgb, rgba, mix, clamp, bayer, save_png
@@ -946,3 +947,40 @@ def make_app_icons(out_dir, preview_dir):
     fg.alpha_composite(emb2, ((432 - emb2.width) // 2, (432 - emb2.height) // 2))
     save_png(fg, os.path.join(out_dir, "adaptive_foreground_432.png"))
     return cands
+
+
+# ------------------------------------------------------------------ FX textures (soft, for in-game particles)
+def make_fx_textures(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    n = 64
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    nx = (xx - (n - 1) / 2.0) / ((n - 1) / 2.0)
+    ny = (yy - (n - 1) / 2.0) / ((n - 1) / 2.0)
+    d = np.sqrt(nx * nx + ny * ny)
+    # soft radial glow
+    a = np.clip(1.0 - d, 0.0, 1.0) ** 2.1
+    arr = np.zeros((n, n, 4), dtype=np.uint8)
+    arr[..., :3] = 255
+    arr[..., 3] = np.clip(a * 255, 0, 255).astype(np.uint8)
+    save_png(Image.fromarray(arr, "RGBA"), os.path.join(out_dir, "fx_glow.png"))
+    # irregular smoke / dust puff
+    rng = random.Random(41)
+    blobs = [(0.0, 0.02, 0.62, 0.95)]
+    for _ in range(9):
+        blobs.append((rng.uniform(-0.34, 0.34), rng.uniform(-0.28, 0.26), rng.uniform(0.30, 0.56), rng.uniform(0.45, 0.85)))
+    field = np.zeros((n, n), dtype=np.float32)
+    for bx, by, br, ba in blobs:
+        dd = np.sqrt(((nx - bx) / br) ** 2 + ((ny - by) / br) ** 2)
+        field = np.maximum(field, np.clip(1.0 - dd, 0.0, 1.0) ** 1.5 * ba)
+    a2 = np.clip(field * 1.35, 0.0, 1.0)
+    arr2 = np.zeros((n, n, 4), dtype=np.uint8)
+    arr2[..., :3] = 255
+    arr2[..., 3] = np.clip(a2 * 255, 0, 255).astype(np.uint8)
+    save_png(Image.fromarray(arr2, "RGBA"), os.path.join(out_dir, "fx_smoke.png"))
+    # horizontal flare streak (finish / lamp glints)
+    streak = np.clip(1.0 - np.abs(nx), 0.0, 1.0) ** 3.0 * np.clip(1.0 - np.abs(ny) * 2.4, 0.0, 1.0) ** 2.0
+    arr3 = np.zeros((n, n, 4), dtype=np.uint8)
+    arr3[..., :3] = 255
+    arr3[..., 3] = np.clip(streak * 255, 0, 255).astype(np.uint8)
+    save_png(Image.fromarray(arr3, "RGBA"), os.path.join(out_dir, "fx_streak.png"))
+    return ["fx_glow", "fx_smoke", "fx_streak"]

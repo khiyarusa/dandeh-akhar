@@ -47,6 +47,25 @@ func _draw() -> void:
 	bg.shadow_offset = Vector2(0, 3)
 	draw_style_box(bg, Rect2(0, 0, w, h))
 
+	# shift-light LEDs along the top edge
+	var rf := clampf(rpm / maxf(1.0, max_rpm), 0.0, 1.0)
+	var rl := clampf(redline / maxf(1.0, max_rpm), 0.05, 1.0)
+	var over_red := rpm >= redline * 1.005
+	for i in 5:
+		var lx := w * 0.5 + (float(i) - 2.0) * 13.0
+		var ly := 12.0
+		var lcol := Color("#79e089") if i < 3 else (UiKit.AMBER if i == 3 else UiKit.RED)
+		var lit := rf > rl * (0.70 + 0.06 * float(i))
+		if lit:
+			var pulse := 1.0
+			if over_red:
+				pulse = 0.45 + 0.55 * absf(sin(Time.get_ticks_msec() * 0.022))
+			draw_circle(Vector2(lx, ly), 6.5, Color(lcol.r, lcol.g, lcol.b, 0.24 * pulse))
+			draw_circle(Vector2(lx, ly), 3.1, Color(lcol.r, lcol.g, lcol.b, 0.96 * pulse))
+			draw_circle(Vector2(lx - 0.9, ly - 0.9), 1.0, Color(1, 1, 1, 0.6 * pulse))
+		else:
+			draw_circle(Vector2(lx, ly), 2.8, Color(lcol.r * 0.22, lcol.g * 0.22, lcol.b * 0.24, 0.95))
+
 	var c := Vector2(w * 0.5, h * 0.60)
 	var r := minf(w * 0.5 - 34.0, h * 0.38)
 	# track

@@ -46,11 +46,35 @@ func _build() -> void:
 	_glow.modulate = Color(1, 0.82, 0.56, 0.26)
 	_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_glow)
+	# glossy floor reflection (mirror clone below the ground line, faded out)
+	var look := CarView.look_from_profile(cid, inst, app.profile.paint(cid), cond)
+	var refl := CarView.new()
+	refl.position = Vector2(28, 246 + 182 * 2)
+	refl.scale = Vector2(1, -1)
+	refl.bob_amp = 0.0
+	refl.wheel_blur = false
+	refl.modulate = Color(1, 1, 1, 0.16)
+	refl.apply_look(look)
+	add_child(refl)
+	# fade the reflection out towards the bottom of the stage
+	var lower_shade := ColorRect.new()
+	lower_shade.color = Color(0.02, 0.028, 0.045, 0.55)
+	lower_shade.position = Vector2(0, 486); lower_shade.size = Vector2(580, 54)
+	lower_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(lower_shade)
+
+	# spotlight cone from above
+	var cone := Polygon2D.new()
+	cone.polygon = PackedVector2Array([Vector2(150, 0), Vector2(420, 0), Vector2(560, 470), Vector2(10, 470)])
+	var cols := PackedColorArray([Color(1.0, 0.86, 0.62, 0.07), Color(1.0, 0.86, 0.62, 0.07), Color(1.0, 0.86, 0.62, 0.0), Color(1.0, 0.86, 0.62, 0.0)])
+	cone.vertex_colors = cols
+	add_child(cone)
+
 	_car = CarView.new()
 	_car.position = Vector2(28, 246)
 	_car.bob_amp = 1.2
 	_car.bob_speed = 1.5
-	_car.apply_look(CarView.look_from_profile(cid, inst, app.profile.paint(cid), cond))
+	_car.apply_look(look)
 	add_child(_car)
 
 	# ---------------- active car card (top-left)

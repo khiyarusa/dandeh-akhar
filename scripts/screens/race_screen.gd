@@ -60,6 +60,22 @@ var _last_early := 0
 var _last_overrev := 0
 var _thr_was_spin := false
 
+# presentation dynamics
+var _fx: RaceFx
+var _shake := 0.0
+var _shake_vec := Vector2.ZERO
+var _time := 0.0
+var _pitch_p := 0.0
+var _pitch_o := 0.0
+var _prev_pv := 0.0
+var _prev_ov := 0.0
+var _smoke_acc := 0.0
+var _opp_smoke_acc := 0.0
+var _idle_acc := 0.0
+var _prev_gear := 0
+var _opp_prev_gear := 0
+var _tree_sb: StyleBoxFlat
+
 # nodes
 var _bg_sky: Texture2D
 var _bg_far: Texture2D
@@ -88,6 +104,8 @@ func _ready() -> void:
 	_setup()
 	_load_bg()
 	_build_car_nodes()
+	_fx = RaceFx.new()
+	add_child(_fx)
 	_build_hud()
 	_build_controls()
 	app.audio.play_music("race")
@@ -393,18 +411,29 @@ func _launch_player(reaction: float, launch_rpm_value: float, quality: String) -
 	_psim.start(0.0, launch_rpm_value, quality)
 	_psim.auto_shift = _auto_shift
 	_launched = true
+	_prev_gear = _psim.gear
+	_shake = maxf(_shake, 0.5)
 	match quality:
 		"perfect":
 			_flash_msg(GameData.tr_key("race_perfect"), UiKit.GREEN, 1.3)
+			_shake = maxf(_shake, 0.9)
+			_emit_launch_smoke(7)
 		"spin":
 			_flash_msg(GameData.tr_key("race_spin"), UiKit.RED, 1.3)
+			_shake = maxf(_shake, 1.3)
+			_emit_launch_smoke(16)
 		"bog":
 			_flash_msg(GameData.tr_key("race_bog"), UiKit.RED, 1.3)
+			_emit_launch_smoke(3)
 		_:
 			_flash_msg(GameData.tr_key("opp_launch_good"), UiKit.AMBER, 1.0)
+			_emit_launch_smoke(5)
 
 
 func _process(delta: float) -> void:
+	_time += delta
+	_shake = maxf(0.0, _shake - delta * 3.4)
+	_shake_vec = Vector2(sin(_time * 87.0), cos(_time * 71.0)) * _shake
 	if _lbl_flash != null and _flash_t > 0.0:
 		_flash_t -= delta
 		if _flash_t <= 0.0 and _lbl_flash.text != "":
@@ -427,8 +456,42 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _emit_exhaust(view: CarView, sc: float, strength: float = 1.0) -> void:
+	if view == null or _fx == null:
+		return
+	var p: Vector2 = view.position + view.exhaust_local() * sc + Vector2(-4.0 * sc, 0.0)
+	_fx.add_smoke(p, Vector2(-(22.0 + 26.0 * _fx.rnd()) * sc * 2.0 + 18.0, -(8.0 + 10.0 * _fx.rnd())),
+		5.0 * sc * 2.0, 20.0 * sc * 2.0, 0.55 + 0.25 * _fx.rnd(), 0.22 * strength, Color(0.82, 0.84, 0.9))
+
+
+func _emit_launch_smoke(count: int) -> void:
+	if _fx == null:
+		return
+	var base: Vector2 = _car_player.position + _car_player.rear_wheel_ground() * PLAYER_SCALE + Vector2(-4.0, 2.0)
+	for i in count:
+		_fx.add_smoke(base + Vector2(_fx.rnd_range(-10.0, 16.0), _fx.rnd_range(-4.0, 4.0)),
+			Vector2(-(70.0 + 150.0 * _fx.rnd()), -(6.0 + 42.0 * _fx.rnd())),
+			12.0 + 8.0 * _fx.rnd(), 58.0 + 30.0 * _fx.rnd(), 0.62 + 0.34 * _fx.rnd(), 0.42 + 0.14 * _fx.rnd())
+
+
+func _emit_tyre_smoke(view: CarView, sc: float, amount: float) -> void:
+	if view == null or _fx == null:
+		return
+	var base: Vector2 = view.position + view.rear_wheel_ground() * sc + Vector2(-6.0, 1.0)
+	for i in 2:
+		_fx.add_smoke(base + Vector2(_fx.rnd_range(-8.0, 10.0), _fx.rnd_range(-5.0, 3.0)),
+			Vector2(-(60.0 + 130.0 * _fx.rnd()) * sc * 1.6, -(4.0 + 30.0 * _fx.rnd()) * sc * 1.8),
+			(11.0 + 7.0 * _fx.rnd()) * sc * 1.5, (52.0 + 30.0 * _fx.rnd()) * sc * 1.6, 0.58 + 0.3 * _fx.rnd(), amount)
+
+
 func _process_countdown(delta: float) -> void:
 	_count_t += delta
+	_idle_acc += delta
+	if _idle_acc >= 0.24:
+		_idle_acc -= 0.24
+		_emit_exhaust(_car_player, PLAYER_SCALE, 1.0)
+		if _car_opp != null:
+			_emit_exhaust(_car_opp, OPP_SCALE, 0.8)
 	var beat := int(minf(_count_t, 3.0))
 	if beat != _beat:
 		_beat = beat
@@ -461,6 +524,18 @@ func _process_racing(delta: float) -> void:
 		if _psim.auto_shift != auto_now:
 			_psim.auto_shift = auto_now
 		_psim.advance(delta, _throttle)
+		if _psim.gear > _prev_gear:
+			_car_player.trigger_flame(0.15)
+			_shake = maxf(_shake, 0.42)
+			_emit_tyre_smoke(_car_player, PLAYER_SCALE, 0.3)
+		_prev_gear = _psim.gear
+		if not _psim.finished and (_psim.wheelspin_active or (_psim.launch_quality == "spin" and _psim.t < 1.0)):
+			_smoke_acc += delta
+			while _smoke_acc >= 0.03:
+				_smoke_acc -= 0.03
+				_emit_tyre_smoke(_car_player, PLAYER_SCALE, 0.4)
+		else:
+			_smoke_acc = 0.0
 		if _psim.early_shifts > _last_early:
 			_last_early = _psim.early_shifts
 			_flash_msg(GameData.tr_key("race_early_shift"), UiKit.RED, 0.9, 22)
@@ -469,6 +544,18 @@ func _process_racing(delta: float) -> void:
 			_flash_msg(GameData.tr_key("race_overrev"), UiKit.RED, 0.9, 22)
 	if _osim != null and not _osim.finished:
 		_osim.advance(delta, 1.0)
+		if _car_opp != null:
+			if _osim.gear > _opp_prev_gear:
+				_car_opp.trigger_flame(0.13)
+				_emit_tyre_smoke(_car_opp, OPP_SCALE, 0.28)
+			_opp_prev_gear = _osim.gear
+			if _osim.wheelspin_active:
+				_opp_smoke_acc += delta
+				while _opp_smoke_acc >= 0.035:
+					_opp_smoke_acc -= 0.035
+					_emit_tyre_smoke(_car_opp, OPP_SCALE, 0.3)
+			else:
+				_opp_smoke_acc = 0.0
 	_tick_audio()
 	if _launched and _psim.finished and (_osim == null or _osim.finished):
 		_finish_race()
@@ -496,6 +583,13 @@ func _finish_race() -> void:
 	app.audio.stop_all_race()
 	app.audio.play("finish")
 	_flash_msg(GameData.tr_key("race_finish"), UiKit.AMBER, 5.0, 38)
+	_shake = maxf(_shake, 1.1)
+	if _fx != null:
+		var burst_pos: Vector2 = _car_player.position + Vector2(430.0, 96.0) * PLAYER_SCALE
+		if _win:
+			_fx.burst(burst_pos, 34)
+		else:
+			_fx.burst(burst_pos, 16, [Color("#ffd27d"), Color("#fff3d6"), Color("#b9c6d6")])
 	_prepare_result()
 
 
@@ -574,6 +668,7 @@ func _update_hud() -> void:
 func _update_cars(delta: float) -> void:
 	if _car_player == null:
 		return
+	var dt := maxf(delta, 0.0001)
 	var pv := 0.0
 	var pspin := 0.0
 	if _launched and _psim != null:
@@ -582,15 +677,41 @@ func _update_cars(delta: float) -> void:
 	if _phase == "finish":
 		pv *= 0.55
 		pspin = 0.0
+	var p_acc := (pv - _prev_pv) / dt
+	_prev_pv = pv
+	# visual weight transfer: nose lifts under hard acceleration, dips on braking
+	var p_target := clampf(p_acc * 0.0052, -0.022, 0.055)
+	if _launched and _psim != null and not _psim.finished:
+		if _psim.wheelspin_active or (_psim.launch_quality == "spin" and _psim.t < 0.9):
+			p_target += 0.022
+		if _psim.gear == 0 and _psim.t < 0.55:
+			p_target += 0.028
+	if _phase == "countdown":
+		p_target = 0.0
+	_pitch_p = lerpf(_pitch_p, p_target, clampf(dt * 7.5, 0.0, 1.0))
+	_car_player.body_pitch = _pitch_p
 	_car_player.wheel_speed = pv / CAR_R + pspin
-	_car_player.bob_amp = 1.1 if pv > 12.0 else 0.5
+	_car_player.bob_amp = 0.5 + minf(1.1, pv * 0.035)
+	_car_player.bob_speed = 1.7 + pv * 0.26
+	_car_player.position = Vector2(BASE_X, PLAYER_Y) + _shake_vec * 0.35
 	if _car_opp != null and _osim != null:
 		var ov: float = _osim.speed * (0.55 if _phase == "finish" else 1.0)
 		var ospin := 14.0 if _osim.wheelspin_active else 0.0
+		var o_acc := (ov - _prev_ov) / dt
+		_prev_ov = ov
+		var o_target := clampf(o_acc * 0.005, -0.02, 0.05)
+		if _osim.wheelspin_active and not _osim.finished:
+			o_target += 0.02
+		if _phase == "countdown":
+			o_target = 0.0
+		_pitch_o = lerpf(_pitch_o, o_target, clampf(dt * 7.0, 0.0, 1.0))
+		_car_opp.body_pitch = _pitch_o
 		_car_opp.wheel_speed = ov / CAR_R + ospin
+		_car_opp.bob_amp = 0.45 + minf(0.9, ov * 0.03)
+		_car_opp.bob_speed = 1.7 + ov * 0.24
 		var lead: float = _osim.distance - _player_dist()
-		_car_opp.position.x = clampf(BASE_X + lead * PX_PER_M, -150.0, 760.0)
-		_car_opp.position.y = OPP_Y
+		_car_opp.position.x = clampf(BASE_X + lead * PX_PER_M, -150.0, 760.0) + _shake_vec.x * 0.3
+		_car_opp.position.y = OPP_Y + _shake_vec.y * 0.3
 
 
 func _draw_tiled(tex: Texture2D, offset: float) -> void:
@@ -605,37 +726,70 @@ func _draw() -> void:
 	if _bg_sky == null:
 		return
 	var pd := _player_dist()
+	var pv := 0.0
+	if _launched and _psim != null:
+		pv = _psim.speed
+	# --- scene layers with subtle screen shake
+	draw_set_transform(_shake_vec, 0.0, Vector2.ONE)
 	draw_texture(_bg_sky, Vector2.ZERO)
 	_draw_tiled(_bg_far, pd * 0.9)
 	_draw_tiled(_bg_mid, pd * 2.2)
 	_draw_tiled(_bg_near, pd * 5.4)
 	_draw_tiled(_bg_road, pd * PX_PER_M)
 
-	# finish gantry and checkered strip
+	# start line (world x = 0) and finish gantry + checkered strip
+	var sx := BASE_X + (0.0 - pd) * PX_PER_M - 12.0
+	if sx > -70.0 and sx < 1000.0:
+		for row in range(15):
+			for col in range(3):
+				var scy := 388.0 + row * 10.0
+				var scol := Color(0.92, 0.9, 0.84, 0.92) if (row + col) % 2 == 0 else Color(0.07, 0.09, 0.12, 0.94)
+				draw_rect(Rect2(sx + col * 6.0, scy, 6.0, 10.0), scol)
 	var gx := BASE_X + (_distance - pd) * PX_PER_M - 140.0
 	if gx > -320.0 and gx < 1000.0:
 		draw_texture(_gantry_tex, Vector2(gx, 96.0))
-		var fx := gx + 140.0 - 8.0
+		var fx_line := gx + 140.0 - 8.0
 		for row in range(15):
 			for col in range(3):
 				var cy := 388.0 + row * 10.0
 				var colr := Color("#f2efe6") if (row + col) % 2 == 0 else Color("#111419")
-				draw_rect(Rect2(fx + col * 6.0, cy, 6.0, 10.0), colr)
+				draw_rect(Rect2(fx_line + col * 6.0, cy, 6.0, 10.0), colr)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# soft floor shade so the controls sit cleanly over the asphalt
+	# --- speed streaks over the city / road at high speed
+	if pv > 26.0:
+		var sk := clampf((pv - 26.0) / 46.0, 0.0, 1.0)
+		var tick := floorf(_time * 24.0)
+		for i in 11:
+			var h1 := sin(float(i) * 12.9898 + tick * 3.13) * 43758.5453
+			var fy := h1 - floorf(h1)
+			var y := 188.0 + fy * 306.0
+			var h2 := sin(float(i) * 78.233 + tick * 1.71) * 24634.6345
+			var fx2 := h2 - floorf(h2)
+			var ln := 54.0 + fx2 * 130.0
+			var x := 960.0 + 120.0 - fposmod(_time * (760.0 + fx2 * 520.0) + float(i) * 173.0, 1200.0)
+			draw_line(Vector2(x, y), Vector2(x + ln, y), Color(1.0, 0.96, 0.88, (0.05 + 0.12 * sk) * (0.5 + 0.5 * fx2)), 1.6, true)
+
+	# --- gradients for HUD / control legibility
+	draw_polygon(
+		PackedVector2Array([Vector2(0, 0), Vector2(960, 0), Vector2(960, 46), Vector2(0, 46)]),
+		PackedColorArray([Color(0.02, 0.03, 0.05, 0.5), Color(0.02, 0.03, 0.05, 0.5), Color(0.02, 0.03, 0.05, 0.0), Color(0.02, 0.03, 0.05, 0.0)])
+	)
 	draw_polygon(
 		PackedVector2Array([Vector2(0, 372), Vector2(960, 372), Vector2(960, 540), Vector2(0, 540)]),
 		PackedColorArray([Color(0.02, 0.03, 0.05, 0.0), Color(0.02, 0.03, 0.05, 0.0), Color(0.02, 0.03, 0.05, 0.52), Color(0.02, 0.03, 0.05, 0.52)])
 	)
 
-	# drag tree housing + lights
-	draw_style_box(_glass_sbox(16, 8), Rect2(TREE_X, TREE_Y, TREE_W, TREE_H))
+	# --- drag tree housing + lights
+	if _tree_sb == null:
+		_tree_sb = _glass_sbox(16, 8)
+	draw_style_box(_tree_sb, Rect2(TREE_X, TREE_Y, TREE_W, TREE_H))
 	var lit_ambers := 0
 	if _phase == "countdown":
 		lit_ambers = int(clampf(floorf(_count_t) + 1.0, 0.0, 3.0))
 	var green_on := _phase == "racing" or _phase == "finish"
 	for i in 4:
-		var cy := 36.0 + i * 30.0
+		var cy2 := 36.0 + i * 30.0
 		var cx := TREE_CX
 		var col := UiKit.AMBER if i < 3 else UiKit.GREEN
 		var on := false
@@ -644,11 +798,11 @@ func _draw() -> void:
 		else:
 			on = green_on
 		if on:
-			draw_circle(Vector2(cx, cy), 18.0, Color(col.r, col.g, col.b, 0.2))
-			draw_circle(Vector2(cx, cy), 14.0, Color("#080c13"))
-			draw_circle(Vector2(cx, cy), 11.5, col)
-			draw_circle(Vector2(cx - 3.0, cy - 3.0), 3.8, Color(1, 1, 1, 0.72))
+			draw_circle(Vector2(cx, cy2), 18.0, Color(col.r, col.g, col.b, 0.2))
+			draw_circle(Vector2(cx, cy2), 14.0, Color("#080c13"))
+			draw_circle(Vector2(cx, cy2), 11.5, col)
+			draw_circle(Vector2(cx - 3.0, cy2 - 3.0), 3.8, Color(1, 1, 1, 0.72))
 		else:
-			draw_circle(Vector2(cx, cy), 14.0, Color("#080c13"))
-			draw_circle(Vector2(cx, cy), 11.5, col.darkened(0.78))
-			draw_arc(Vector2(cx, cy), 12.5, 0.0, TAU, 24, Color("#263348"), 1.2, true)
+			draw_circle(Vector2(cx, cy2), 14.0, Color("#080c13"))
+			draw_circle(Vector2(cx, cy2), 11.5, col.darkened(0.78))
+			draw_arc(Vector2(cx, cy2), 12.5, 0.0, TAU, 24, Color("#263348"), 1.2, true)
