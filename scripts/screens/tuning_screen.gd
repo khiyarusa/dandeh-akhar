@@ -169,6 +169,8 @@ func _add_slider(parent: VBoxContainer, key: String, label_key: String, mn: floa
 func _fmt(key: String, value: float) -> String:
 	if key == "boost":
 		return GameData.num(value * 100.0, 0) + "٪"
+	if key == "final_drive":
+		return GameData.num(value, 2)
 	return GameData.num(value, 2) + " " + GameData.tr_key("unit_bar")
 
 

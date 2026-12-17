@@ -50,6 +50,9 @@ jobs:
       - name: Runtime UI smoke (every screen + full test-lane race + result)
         run: |
           "$GODOT_BIN" --headless --path . --script res://tests/ui_smoke.gd
+      - name: Layout audit (no off-screen controls, no overlapping blocks)
+        run: |
+          "$GODOT_BIN" --headless --path . --script res://tests/layout_audit.gd
 
   android:
     name: Android debug APK

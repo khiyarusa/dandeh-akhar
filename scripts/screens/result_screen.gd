@@ -90,7 +90,10 @@ func _build() -> void:
 		var diff := time_s - opp_time
 		oprow.add_child(UiKit.lbl(GameData.num(opp_time, 2), 22, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_LEFT))
 		oprow.add_child(UiKit.lbl(GameData.tr_key("unit_sec"), 12, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_LEFT))
-		oprow.add_child(UiKit.chip(("−" if diff < 0.0 else "+") + GameData.num(absf(diff), 2), "ui_chip_green" if diff < 0.0 else "ui_chip_red", 11.5, UiKit.GREEN if diff < 0.0 else UiKit.RED))
+		var diff_val := ("−" if diff < 0.0 else "+") + GameData.num(absf(diff), 2)
+		var diff_chip := UiKit.chip(diff_val, "ui_chip_green" if diff < 0.0 else "ui_chip_red", 11.5, UiKit.GREEN if diff < 0.0 else UiKit.RED)
+		(diff_chip.get_child(0) as Label).text_direction = Control.TEXT_DIRECTION_LTR
+		oprow.add_child(diff_chip)
 		op_cell.add_child(oprow)
 		times.add_child(op_cell)
 	lv.add_child(times)
@@ -174,16 +177,18 @@ func _build() -> void:
 		var reward := int(payout.get("reward", 0))
 		var bonus := int(payout.get("series_bonus", 0))
 		var fee := int(payout.get("entry_fee", 0))
-		rv.add_child(_money_row(GameData.tr_key("result_reward"), "+" + GameData.money(reward), UiKit.CREAM if reward > 0 else UiKit.MUTED))
+		rv.add_child(_money_row(GameData.tr_key("result_reward"), "+" + GameData.money(reward), UiKit.CREAM if reward > 0 else UiKit.MUTED, true))
 		if fee > 0:
-			rv.add_child(_money_row(GameData.tr_key("result_entry"), "−" + GameData.money(fee) + "  (" + GameData.tr_key("result_entry_paid") + ")", UiKit.MUTED))
+			rv.add_child(_money_row(GameData.tr_key("result_entry") + " (" + GameData.tr_key("result_entry_paid") + ")", "−" + GameData.money(fee), UiKit.MUTED, true))
 		if bonus > 0:
-			rv.add_child(_money_row(GameData.tr_key("result_series_bonus"), "+" + GameData.money(bonus), UiKit.GREEN))
+			rv.add_child(_money_row(GameData.tr_key("result_series_bonus"), "+" + GameData.money(bonus), UiKit.GREEN, true))
 		rv.add_child(UiKit.divider())
 		var total_row := UiKit.hbox(8)
 		total_row.add_child(UiKit.lbl(GameData.tr_key("result_total"), 13, UiKit.DIM, "medium", HORIZONTAL_ALIGNMENT_RIGHT))
 		total_row.add_child(UiKit.spacer(0, 0, true, false))
-		total_row.add_child(UiKit.lbl("+" + GameData.money(int(payout.get("total", 0))), 24, UiKit.AMBER, "bold", HORIZONTAL_ALIGNMENT_LEFT))
+		var total_lbl := UiKit.lbl("+" + GameData.money(int(payout.get("total", 0))), 24, UiKit.AMBER, "bold", HORIZONTAL_ALIGNMENT_LEFT)
+		total_lbl.text_direction = Control.TEXT_DIRECTION_LTR
+		total_row.add_child(total_lbl)
 		rv.add_child(total_row)
 		if bool(payout.get("new_best", false)):
 			rv.add_child(UiKit.lbl(GameData.tr_key("result_new_best") + "  •  " + GameData.num(time_s, 2) + " " + GameData.tr_key("unit_sec"), 12.5, UiKit.GREEN, "semi", HORIZONTAL_ALIGNMENT_RIGHT))
@@ -203,11 +208,14 @@ func _build() -> void:
 		rv.add_child(toev)
 
 
-func _money_row(label: String, value: String, col: Color) -> HBoxContainer:
+func _money_row(label: String, value: String, col: Color, ltr: bool = false) -> HBoxContainer:
 	var r := UiKit.hbox(8)
 	r.add_child(UiKit.lbl(label, 12.5, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT))
 	r.add_child(UiKit.spacer(0, 0, true, false))
-	r.add_child(UiKit.lbl(value, 13.5, col, "semi", HORIZONTAL_ALIGNMENT_LEFT))
+	var vl := UiKit.lbl(value, 13.5, col, "semi", HORIZONTAL_ALIGNMENT_LEFT)
+	if ltr:
+		vl.text_direction = Control.TEXT_DIRECTION_LTR
+	r.add_child(vl)
 	return r
 
 

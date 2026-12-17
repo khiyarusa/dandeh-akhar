@@ -72,8 +72,8 @@ func _event_lock_text(eid: String) -> String:
 
 
 func _build() -> void:
-	# ---------------- series tabs (right to left)
-	var tab_w := (928.0 - 16.0) / 3.0
+	# ---------------- series tabs (right to left, above the event list column only)
+	var tab_w := (540.0 - 16.0) / 3.0
 	var n := GameData.series_list.size()
 	for i in n:
 		var sid: String = str(GameData.series_list[i])
@@ -82,10 +82,11 @@ func _build() -> void:
 		var txt := GameData.tr_key(s["name_key"])
 		if not unlocked:
 			txt += "  •  " + GameData.tr_key("locked")
-		var b := UiKit.btn(txt, "tab_active" if sid == _series else "tab", "trophy" if unlocked else "lock", Vector2(tab_w, 34), 14.5)
+		var b := UiKit.btn(txt, "tab_active" if sid == _series else "tab", "", Vector2(tab_w, 34), 13)
 		b.position = Vector2(16.0 + float(n - 1 - i) * (tab_w + 8.0), 58)
 		b.size = Vector2(tab_w, 34)
-		b.add_theme_constant_override("icon_max_width", 18)
+		if not unlocked and sid != _series:
+			b.add_theme_color_override("font_color", UiKit.MUTED)
 		var sid2: String = sid
 		b.pressed.connect(func():
 			if not app.profile.series_unlocked(sid2):
@@ -103,9 +104,9 @@ func _build() -> void:
 
 	# ---------------- detail panel (right)
 	var dp := UiKit.panel("ui_panel")
-	dp.position = Vector2(568, 58); dp.size = Vector2(376, 468)
+	dp.position = Vector2(568, 58); dp.size = Vector2(376, 478)
 	add_child(dp)
-	var dv := UiKit.vbox(5)
+	var dv := UiKit.vbox(4)
 	dp.add_child(dv)
 	var ev: Dictionary = GameData.events[_event]
 	var unlock_text := _event_lock_text(_event)
@@ -120,6 +121,7 @@ func _build() -> void:
 	# opponent card
 	var opp: Dictionary = GameData.opponents[ev["opponent"]]
 	var ocard := UiKit.panel("ui_card_soft")
+	ocard.add_theme_stylebox_override("panel", UiKit._flat(Color(0.048, 0.068, 0.11, 0.88), Color("#1f2c42"), 9, 9, 6))
 	dv.add_child(ocard)
 	var ovbox := UiKit.vbox(5)
 	ocard.add_child(ovbox)

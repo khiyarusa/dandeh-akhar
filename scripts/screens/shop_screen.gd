@@ -42,12 +42,17 @@ func _build() -> void:
 	grid.add_theme_constant_override("h_separation", 5)
 	grid.add_theme_constant_override("v_separation", 5)
 	add_child(grid)
-	for cat in GameData.categories:
-		var cid_cat := str(cat["id"])
-		var active := cid_cat == _cat
-		var b := UiKit.btn(GameData.category_name(cid_cat), "tab_active" if active else "tab", "", Vector2(150, 29), 13)
-		b.pressed.connect(func(): _refresh(cid_cat, ""))
-		grid.add_child(b)
+	for row_i in 2:
+		for col_i in 6:
+			var ci: int = row_i * 6 + (5 - col_i)
+			if ci >= GameData.categories.size():
+				continue
+			var cat: Dictionary = GameData.categories[ci]
+			var cid_cat := str(cat["id"])
+			var active := cid_cat == _cat
+			var b := UiKit.btn(GameData.category_name(cid_cat), "tab_active" if active else "tab", "", Vector2(150, 29), 13)
+			b.pressed.connect(func(): _refresh(cid_cat, ""))
+			grid.add_child(b)
 
 	# ---------------- left: collection panel
 	var lp := UiKit.panel("ui_panel")

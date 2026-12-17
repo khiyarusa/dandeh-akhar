@@ -14,8 +14,8 @@ func _ready() -> void:
 func _draw() -> void:
 	# readability gradient on the right, light floor shade on the left
 	draw_polygon(
-		PackedVector2Array([Vector2(520, 0), Vector2(960, 0), Vector2(960, 540), Vector2(520, 540)]),
-		PackedColorArray([Color(0.02, 0.03, 0.05, 0.0), Color(0.02, 0.03, 0.05, 0.84), Color(0.02, 0.03, 0.05, 0.9), Color(0.02, 0.03, 0.05, 0.0)])
+		PackedVector2Array([Vector2(556, 0), Vector2(960, 0), Vector2(960, 540), Vector2(556, 540)]),
+		PackedColorArray([Color(0.02, 0.03, 0.05, 0.0), Color(0.02, 0.03, 0.05, 0.93), Color(0.02, 0.03, 0.05, 0.96), Color(0.02, 0.03, 0.05, 0.0)])
 	)
 	draw_polygon(
 		PackedVector2Array([Vector2(0, 430), Vector2(580, 430), Vector2(580, 540), Vector2(0, 540)]),
@@ -187,6 +187,11 @@ func _nav_row(x: float, y: float, w: float, h: float, label: String, icon_name: 
 	l.position = Vector2(36, 0); l.size = Vector2(w - 84, h)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(l)
+	var chev := UiKit.icon("back", 15)
+	chev.position = Vector2(16, (h - 15) * 0.5)
+	chev.size = Vector2(15, 15)
+	chev.modulate = Color(1, 1, 1, 0.34)
+	b.add_child(chev)
 	return b
 
 

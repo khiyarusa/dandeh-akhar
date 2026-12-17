@@ -60,7 +60,7 @@ func _build() -> void:
 	# ---------------- left: stage with the car and wear pins
 	var stage := Panel.new()
 	stage.add_theme_stylebox_override("panel", UiKit.sbox("ui_stage"))
-	stage.position = Vector2(16, 62); stage.size = Vector2(570, 270)
+	stage.position = Vector2(16, 62); stage.size = Vector2(570, 264)
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(stage)
 
@@ -81,7 +81,7 @@ func _build() -> void:
 	stage.add_child(shadow)
 
 	_car_view = CarView.new()
-	_car_view.position = Vector2(45, 34)
+	_car_view.position = Vector2(45, 32)
 	_car_view.bob_amp = 0.0
 	_car_view.apply_look(CarView.look_from_profile(cid, installed, paint, cond))
 	stage.add_child(_car_view)
@@ -111,7 +111,7 @@ func _build() -> void:
 		var wear := float(cond.get(s, 0.0))
 		var active: bool = s == _sys
 		var b := UiKit.btn(GameData.tr_key("sys_" + s) + "  " + GameData.percent(wear / 100.0), "select_active" if active else "select", "", Vector2(sw, 34), 13)
-		b.position = Vector2(sx, 340); b.size = Vector2(sw, 34)
+		b.position = Vector2(sx, 332); b.size = Vector2(sw, 34)
 		if not active:
 			b.add_theme_color_override("font_color", _wear_color(wear))
 			b.add_theme_color_override("font_hover_color", UiKit.WHITE)
@@ -127,8 +127,8 @@ func _build() -> void:
 		var c: Dictionary = GameData.cars[c_id]
 		var owned: bool = app.profile.owns_car(c_id)
 		var txt := GameData.car_name(c_id) + "\n" + (GameData.tr_key("car_owned") if owned else GameData.money(int(c["price"])))
-		var b := UiKit.btn(txt, "select_active" if c_id == cid else "select", "", Vector2(cw, 40), 12)
-		b.position = Vector2(cx, 380); b.size = Vector2(cw, 40)
+		var b := UiKit.btn(txt, "select_active" if c_id == cid else "select", "", Vector2(cw, 46), 12)
+		b.position = Vector2(cx, 372); b.size = Vector2(cw, 46)
 		if c_id != cid and not owned:
 			b.add_theme_color_override("font_color", UiKit.DIM)
 		var cid2: String = c_id
@@ -145,7 +145,7 @@ func _build() -> void:
 		var active: bool = paint == pid
 		var col := GameData.paint_hex(str(pid))
 		var b := UiKit.btn("", "select_active" if active else "select", "", Vector2(pw, 28), 12)
-		b.position = Vector2(px, 426); b.size = Vector2(pw, 28)
+		b.position = Vector2(px, 434); b.size = Vector2(pw, 28)
 		b.clip_text = false
 		var dot := Panel.new()
 		var ds := StyleBoxFlat.new()
@@ -176,7 +176,7 @@ func _build() -> void:
 	health /= 4.0
 	var hcol := _wear_color(100.0 - health)
 	var hp := UiKit.panel("ui_card_soft")
-	hp.position = Vector2(16, 462); hp.size = Vector2(570, 62)
+	hp.position = Vector2(16, 468); hp.size = Vector2(570, 56)
 	add_child(hp)
 	var hv := UiKit.vbox(4)
 	hp.add_child(hv)

@@ -194,10 +194,10 @@ func _build_hud() -> void:
 	# left: event + timer + remaining + progress
 	var lp := _glass(12, 10, 252, 62)
 	_lbl_event = UiKit.lbl(_event_name, 14, UiKit.AMBER, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
-	_lbl_event.position = Vector2(10, 4); _lbl_event.size = Vector2(150, 22); _lbl_event.clip_text = true
+	_lbl_event.position = Vector2(8, 4); _lbl_event.size = Vector2(130, 22); _lbl_event.clip_text = true
 	lp.add_child(_lbl_event)
-	_lbl_timer = UiKit.lbl("۰٫۰۰", 14.5, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_LEFT)
-	_lbl_timer.position = Vector2(160, 4); _lbl_timer.size = Vector2(82, 22)
+	_lbl_timer = UiKit.lbl("۰٫۰۰", 14, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_LEFT)
+	_lbl_timer.position = Vector2(148, 4); _lbl_timer.size = Vector2(94, 22); _lbl_timer.clip_text = true
 	lp.add_child(_lbl_timer)
 	_lbl_remain = UiKit.lbl("", 10.5, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
 	_lbl_remain.position = Vector2(10, 25); _lbl_remain.size = Vector2(232, 17)
