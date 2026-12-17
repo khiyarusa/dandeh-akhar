@@ -83,6 +83,7 @@ func _build() -> void:
 	_car.bob_amp = 1.2
 	_car.bob_speed = 1.5
 	_car.lights_on = true
+	_car.idle_puffs = true
 	_car.apply_look(look)
 	add_child(_car)
 

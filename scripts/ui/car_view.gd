@@ -23,6 +23,7 @@ var pitch_pivot := Vector2(118.0, 182.0)   # rear wheel ground contact by defaul
 var flame_time := 0.0           # seconds of exhaust backfire remaining
 var wheel_blur := true
 var lights_on := false          # headlight / taillight bloom for the night race
+var idle_puffs := false         # gentle exhaust wisps in menus / showroom
 
 const LIGHT_POS := {
 	"coupe_01": [Vector2(444, 108), Vector2(35, 105)],
@@ -41,6 +42,7 @@ var _phase := 0.0
 var _loaded := false
 var _flame_t := 0.0
 var _flame_seed := 0.0
+var _idle_tex: Texture2D
 
 
 func _ready() -> void:
@@ -49,6 +51,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = false
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_idle_tex = UiKit.tex("ui/fx_smoke.png")
 	set_process(true)
 
 
@@ -188,6 +191,14 @@ func _draw() -> void:
 		draw_texture(t, -pivot)
 	if _grime != null and grime_opacity > 0.01:
 		draw_texture(_grime, -pivot, Color(1, 1, 1, grime_opacity))
+	if idle_puffs and _idle_tex != null:
+		for i in 3:
+			var ph := fposmod(tsec * 0.40 + float(i) / 3.0 + _flame_seed * 0.03, 1.0)
+			var px := (29.0 - ph * 32.0) - pivot.x
+			var py := (166.0 - ph * 20.0 - ph * ph * 10.0) - pivot.y
+			var sz := 11.0 + ph * 28.0
+			var al := 0.15 * (1.0 - ph) * clampf(ph * 6.0, 0.0, 1.0)
+			draw_texture_rect(_idle_tex, Rect2(px - sz * 0.5, py - sz * 0.5, sz, sz), false, Color(0.84, 0.86, 0.92, al))
 	if lights_on:
 		var glow_tex: Texture2D = UiKit.tex("ui/fx_glow.png")
 		var lp: Array = LIGHT_POS.get(car_id, [Vector2(442, 106), Vector2(34, 104)])

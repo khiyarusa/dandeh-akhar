@@ -3,14 +3,23 @@ extends Control
 
 class PinLayer extends Control:
 	var spots: Array = []
+	var _t := 0.0
+	func _ready() -> void:
+		set_process(true)
+	func _process(delta: float) -> void:
+		_t += delta
+		if spots.size() > 0:
+			queue_redraw()
 	func _draw() -> void:
+		var pulse := 0.5 + 0.5 * sin(_t * 4.2)
 		for sp in spots:
 			var p: Vector2 = sp["pos"]
 			var col: Color = sp["color"]
 			var sel: bool = sp["selected"]
-			# soft outer glow for the selected pin
+			# soft pulsing glow for the selected pin
 			if sel:
-				draw_circle(p, 17.0, Color(col.r, col.g, col.b, 0.22))
+				draw_circle(p, 17.0 + 2.5 * pulse, Color(col.r, col.g, col.b, 0.16 + 0.10 * pulse))
+				draw_arc(p, 15.0 + 4.0 * pulse, 0.0, TAU, 28, Color(col.r, col.g, col.b, 0.35 * (1.0 - pulse)), 1.5, true)
 			draw_circle(p + Vector2(0, 1.5), 11.0 if sel else 9.0, Color(0, 0, 0, 0.45))
 			draw_circle(p, 10.5 if sel else 8.5, Color("#0b111c"))
 			draw_arc(p, 10.5 if sel else 8.5, 0.0, TAU, 28, Color("#fff3dc") if sel else Color(col.r, col.g, col.b, 0.85), 2.0 if sel else 1.5, true)
@@ -90,6 +99,7 @@ func _build() -> void:
 	_car_view = CarView.new()
 	_car_view.position = Vector2(45, 32)
 	_car_view.bob_amp = 0.0
+	_car_view.idle_puffs = true
 	_car_view.apply_look(CarView.look_from_profile(cid, installed, paint, cond))
 	stage.add_child(_car_view)
 

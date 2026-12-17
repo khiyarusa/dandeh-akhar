@@ -55,6 +55,7 @@ func _build() -> void:
 	_car.position = Vector2(93, 8)
 	_car.scale = Vector2(0.8, 0.8)
 	_car.bob_amp = 0.8
+	_car.idle_puffs = true
 	_car.apply_look(CarView.look_from_profile(cid, installed, paint, cond))
 	stage.add_child(_car)
 
