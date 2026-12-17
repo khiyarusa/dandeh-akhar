@@ -27,20 +27,21 @@ func _build() -> void:
 	var glow := TextureRect.new()
 	glow.texture = UiKit.tex("ui/ui_glow.png")
 	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glow.position = Vector2(40, 150); glow.size = Vector2(440, 180)
+	glow.position = Vector2(66, 132); glow.size = Vector2(420, 180)
 	glow.modulate = Color(1, 0.85, 0.62, 0.2)
 	add_child(glow)
 	_car = CarView.new()
-	_car.position = Vector2(22, 76)
+	_car.position = Vector2(56, 66)
+	_car.scale = Vector2(0.88, 0.88)
 	_car.bob_amp = 1.0
 	_car.apply_look(CarView.look_from_profile(cid, installed, paint, cond))
 	add_child(_car)
 
 	# ---------------- sliders panel
 	var lp := UiKit.panel("ui_panel")
-	lp.position = Vector2(16, 304); lp.size = Vector2(514, 228)
+	lp.position = Vector2(16, 250); lp.size = Vector2(514, 282)
 	add_child(lp)
-	var lv := UiKit.vbox(4)
+	var lv := UiKit.vbox(6)
 	lp.add_child(lv)
 	# final drive
 	_add_slider(lv, "final_drive", "tuning_final_drive", float(t_bal.get("final_drive_min", 3.2)), float(t_bal.get("final_drive_max", 4.9)), 0.01, float(tuning["final_drive"]), "tuning_final_long", "tuning_final_short", 2, "")

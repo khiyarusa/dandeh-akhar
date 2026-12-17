@@ -44,12 +44,12 @@ func _build() -> void:
 	add_child(_car)
 
 	# title block
-	var title := UiKit.title(GameData.tr_key("app_name"), 60, UiKit.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
-	title.position = Vector2(600, 68); title.size = Vector2(344, 70)
+	var title := UiKit.title(GameData.tr_key("app_name"), 40, UiKit.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	title.position = Vector2(600, 64); title.size = Vector2(344, 52)
 	title.add_theme_constant_override("shadow_offset_y", 3)
 	add_child(title)
-	var sub := UiKit.lbl(GameData.tr_key("subtitle"), 17, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_RIGHT)
-	sub.position = Vector2(600, 128); sub.size = Vector2(344, 26)
+	var sub := UiKit.lbl(GameData.tr_key("subtitle"), 16, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_RIGHT)
+	sub.position = Vector2(600, 130); sub.size = Vector2(344, 26)
 	add_child(sub)
 	# navigation buttons
 	var items := [
@@ -62,7 +62,7 @@ func _build() -> void:
 		["menu_settings", "settings", "normal", "settings"],
 		["menu_about", "about", "normal", "info"],
 	]
-	var y := 160.0
+	var y := 164.0
 	for it in items:
 		var label := GameData.tr_key(it[0])
 		var style := str(it[2])
