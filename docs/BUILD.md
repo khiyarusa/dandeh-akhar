@@ -33,6 +33,12 @@ godot --headless --path . --script res://tests/ui_smoke.gd
    `GODOT_ANDROID_KEYSTORE_RELEASE_BASE64`, `_USER`, `_PASSWORD`, `_ALIAS`, `_KEY_PASSWORD`, `_VERSION_CODE`.
    The workflow decodes the keystore into the ephemeral runner, patches preset 1 (`Android Release AAB`) in the CI workspace only, exports with `--export-release`, uploads the AAB artifact. It never creates a GitHub Release or publishes anywhere and is not exposed to pull requests from forks.
 
+## Verified CI run (final)
+- Run [50063273131](https://github.com/khiyarusa/dandeh-akhar/actions/runs/50063273131) on commit `34f1025`: all three jobs green.
+- `dandeh-akhar-debug-apk` artifact 17120588643 — APK 29,519,253 bytes, SHA-256 `27aed21e2dd3e33b10768c2010a60a13821da9ae315a68d76022375644b290ef`; zip check includes AndroidManifest.xml, classes.dex, lib/arm64-v8a/libgodot_android.so; `apksigner verify` passes.
+- `dandeh-akhar-shots` artifact 17122010980 — 10 PNGs at 1920×1080, committed in `docs/screenshots/`.
+- Art preview workflow stays manual; the determinism/validation script already runs in CI test.
+
 ## Android specifics
 - App label `دنده آخر`; package `com.amin.dandehakhar`; version 0.1.0 (versionCode 1).
 - Landscape locked; minSdk 24; targetSdk 36; ARM64 only (`arm64-v8a`), IL2CPP; Compatibility renderer.
