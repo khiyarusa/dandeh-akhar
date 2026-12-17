@@ -29,4 +29,4 @@
 
 - Sprite atlases are not packed yet (individual PNG layers, shared car layers); atlas packing and draw-call measurement remain.
 - Real-device testing (install, Persian shaping on hardware, multi-touch, background/resume, frame timing) is still open; see docs/PERF.md.
-- Individual gear ratio sliders, ride height, brake bias and vibration settings from the original design brief were not built in this MVP pass.
+- Individual gear ratio sliders, ride height, brake bias and vibration settings from the original design brief were not built in this MVP pass. Vibration/haptics are absent (no Android vibration plugin or permission added); accessibility is covered by large touch targets, auto-shift, launch assist, left-hand mode and reduce-motion.

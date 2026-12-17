@@ -10,14 +10,14 @@
 - `scripts/screens/`: `menu`, `garage`, `shop`, `tuning`, `events`, `race`, `result`, `settings`, `about`.
 - `scripts/main.gd` + `scenes/main.tscn`: stage scaling, header, navigation, modals, toast, save/profile/audio wiring.
 - `tools/artgen/`: `generate_assets.py`, `verify_assets.py`, `contact_sheet.py`, `cars.py`, `scenes.py`, `uiart.py`, `audio.py`, `lib/pixel.py`; 201 generated files + 3 previews; deterministic hash check passes.
-- `tests/`: `test_runner.gd` (1173 checks), `ui_smoke.gd` (101 checks incl. full test-lane race + event race vs AI → result, glyph coverage), `capture_shots.gd` (CI Xvfb screenshots).
+- `tests/`: `test_runner.gd` (1164 checks), `ui_smoke.gd` (101 checks incl. full test-lane race + event race vs AI → result, glyph coverage), `capture_shots.gd` (CI Xvfb screenshots).
 - `.github/workflows/`: `ci.yml` (test + Android debug APK + screenshots), `art-preview.yml`, `release.yml` (manual, secret-gated signed AAB).
 - Docs: README (Persian + English), GDD, DECISIONS, BUILD, LICENSES, ART_GUIDE, ENVIRONMENT, PERF, this file.
 
 ## Verified locally
 - `python3 tools/artgen/verify_assets.py` → 201 generated + 3 preview files match committed hashes; manifest/icon/dimension checks pass.
 - `godot --headless --path . --import` → clean.
-- `tests/test_runner.gd` → 1173 passed, 0 failed.
+- `tests/test_runner.gd` → 1164 passed, 0 failed.
 - `tests/ui_smoke.gd` → 101 checks, 0 failed (headless; all screens, all 32 shop details, full test-lane race → result, full event race vs AI → payout/result, stage scaling, missing-key check, Vazirmatn glyph coverage).
 - No Android build or device test has run locally (by design). CI build/screenshot results are tracked in GitHub Actions runs; see final report for run/artifact IDs.
 
