@@ -84,7 +84,7 @@ func _build() -> void:
 
 	# ---------------- left: system selector row (with wear percentages)
 	var sx := 18.0
-	for s in ["engine", "gearbox", "tires", "body"]:
+	for s in ["body", "tires", "gearbox", "engine"]:
 		var wear := float(cond.get(s, 0.0))
 		var active: bool = s == _sys
 		var b := UiKit.btn(GameData.tr_key("sys_" + s) + "  " + GameData.percent(wear / 100.0), "accent" if active else "small", "", Vector2(128, 36), 13)
@@ -97,9 +97,6 @@ func _build() -> void:
 		sx += 134.0
 
 	# ---------------- left: car selector
-	var sel_title := UiKit.lbl(GameData.tr_key("garage_cars"), 14, UiKit.DIM, "medium", HORIZONTAL_ALIGNMENT_RIGHT)
-	sel_title.position = Vector2(18, 336); sel_title.size = Vector2(200, 18)
-	add_child(sel_title)
 	var cx := 18.0
 	for c_id in GameData.car_order:
 		var c: Dictionary = GameData.cars[c_id]

@@ -68,7 +68,7 @@ func _build() -> void:
 	head.add_child(_legend(UiKit.AMBER, "tuning_curve_torque"))
 	rv.add_child(head)
 	_graph = CurveGraph.new()
-	_graph.custom_minimum_size = Vector2(360, 124)
+	_graph.custom_minimum_size = Vector2(360, 100)
 	rv.add_child(_graph)
 	rv.add_child(UiKit.divider())
 	var grid := GridContainer.new()
@@ -76,7 +76,7 @@ func _build() -> void:
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 4)
 	rv.add_child(grid)
-	var stat_keys := ["stat_power", "stat_torque", "stat_weight", "stat_grip", "stat_zero_hundred", "stat_quarter", "stat_top_speed", "stat_launch_rpm", "stat_shift_time", "tuning_boost"]
+	var stat_keys := ["stat_power", "stat_torque", "stat_weight", "stat_grip", "stat_zero_hundred", "stat_quarter", "stat_top_speed", "tuning_boost"]
 	for k in stat_keys:
 		var kl := UiKit.lbl(GameData.tr_key(k), 13, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
 		kl.custom_minimum_size.x = 160
@@ -168,8 +168,6 @@ func _update_live() -> void:
 	_stat_vals["stat_zero_hundred"].text = GameData.num(s["zero_hundred_s"], 2) + " " + GameData.tr_key("unit_sec")
 	_stat_vals["stat_quarter"].text = GameData.num(s["quarter_et_s"], 2) + " " + GameData.tr_key("unit_sec")
 	_stat_vals["stat_top_speed"].text = GameData.num(s["top_speed_kmh"], 0) + " " + GameData.tr_key("unit_kmh")
-	_stat_vals["stat_launch_rpm"].text = GameData.num(s["launch_rpm"], 0) + " ± " + GameData.num(s["launch_window_rpm"], 0)
-	_stat_vals["stat_shift_time"].text = GameData.num(s["shift_time_s"], 2) + " " + GameData.tr_key("unit_sec")
 	_stat_vals["tuning_boost"].text = (GameData.num(s["boost_bar"], 2) + " " + GameData.tr_key("unit_bar")) if s["boost_bar"] > 0.0 else "—"
 
 

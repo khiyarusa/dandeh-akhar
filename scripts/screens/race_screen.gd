@@ -3,8 +3,8 @@ extends Control
 ## deterministic simulation for player and opponent, HUD, controls and results.
 
 const BASE_X := 300.0
-const PLAYER_Y := 409.9
-const OPP_Y := 349.4
+const PLAYER_Y := 411.9
+const OPP_Y := 331.4
 const PLAYER_SCALE := 0.66
 const OPP_SCALE := 0.52
 const PX_PER_M := 24.0
@@ -237,10 +237,6 @@ func _build_controls() -> void:
 	_slider.size = Vector2(120, 230)
 	_slider.value_changed.connect(func(v: float): _throttle = v)
 	add_child(_slider)
-
-	_lbl_shift_hint = UiKit.lbl("", 13, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_CENTER)
-	_lbl_shift_hint.position = Vector2(gear_x - 6, 358); _lbl_shift_hint.size = Vector2(218, 22)
-	add_child(_lbl_shift_hint)
 
 	_btn_down = UiKit.btn(GameData.tr_key("race_gear_down"), "normal", "", Vector2(100, 100), 40)
 	_btn_down.position = Vector2(gear_x, 390); _btn_down.size = Vector2(100, 100)
@@ -535,8 +531,6 @@ func _update_hud() -> void:
 	if _launched and _psim != null:
 		gear = _psim.gear + 1
 	_lbl_gear.text = GameData.num(float(gear), 0)
-	if _lbl_shift_hint != null:
-		_lbl_shift_hint.text = GameData.tr_key("race_auto_shift_on") if _auto_shift else GameData.tr_key("race_manual_hint")
 	if _btn_auto != null:
 		_btn_auto.text = GameData.tr_key("race_auto_shift_on") if _auto_shift else GameData.tr_key("race_auto_shift_off")
 
