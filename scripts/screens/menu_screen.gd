@@ -49,12 +49,8 @@ func _build() -> void:
 	title.add_theme_constant_override("shadow_offset_y", 3)
 	add_child(title)
 	var sub := UiKit.lbl(GameData.tr_key("subtitle"), 17, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_RIGHT)
-	sub.position = Vector2(600, 136); sub.size = Vector2(344, 26)
+	sub.position = Vector2(600, 126); sub.size = Vector2(344, 26)
 	add_child(sub)
-	var tag := UiKit.lbl(GameData.tr_key("tagline"), 15, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
-	tag.position = Vector2(600, 160); tag.size = Vector2(344, 24)
-	add_child(tag)
-
 	# navigation buttons
 	var items := [
 		["menu_race", "race", "accent", "race"],
@@ -66,7 +62,7 @@ func _build() -> void:
 		["menu_settings", "settings", "normal", "settings"],
 		["menu_about", "about", "normal", "info"],
 	]
-	var y := 190.0
+	var y := 160.0
 	for it in items:
 		var label := GameData.tr_key(it[0])
 		var style := str(it[2])
@@ -83,7 +79,7 @@ func _build() -> void:
 		else:
 			b.pressed.connect(func(): app.show_screen(target, {}, true))
 		add_child(b)
-		y += 43.0
+		y += 44.0
 
 	# active car info card (top-left)
 	var card := UiKit.panel("ui_panel_soft")

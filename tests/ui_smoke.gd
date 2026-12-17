@@ -141,6 +141,38 @@ func _run() -> void:
 	check(str(saved.get("status", "")) == "ok", "test save status ok after race")
 	check(int(saved["profile"]["stats"]["test_runs"]) == 1, "test run persisted")
 
+	# event race against the local AI (opponent path, payout, result)
+	main.profile.add_currency(1500)
+	main.profile.apply_race_result({"event_id": "rookie_01", "win": true, "time": 12.9, "trap_speed": 120.0})
+	main.save_game()
+	check(main.profile.event_unlocked("rookie_02"), "rookie_02 unlocked for event race test")
+	check(main.profile.start_event("rookie_02"), "event race entry accepted")
+	main.save_game()
+	main.start_race({"event_id": "rookie_02", "test": false, "series": "rookie"})
+	await process_frame
+	await process_frame
+	check(main.current_name == "race", "event race screen active")
+	var erace = main.current_screen
+	check(erace != null and erace._osim != null, "event race has an opponent simulation")
+	if erace != null:
+		erace._slider.value = 1.0
+		var guard2 := 0
+		while guard2 < 5000 and main.current_name == "race":
+			erace._process(0.02)
+			guard2 += 1
+	await process_frame
+	await process_frame
+	check(main.current_name == "result", "result screen opens after event race")
+	if main.current_screen != null and main.current_screen.get("params") != null and main.current_name == "result":
+		var eres: Dictionary = main.current_screen.params
+		check(not bool(eres.get("test", true)), "event result is not test")
+		check(float(eres.get("opp_time", 0.0)) > 5.0, "opponent ET present (%.2f)" % float(eres.get("opp_time", 0.0)))
+		var epay: Dictionary = eres.get("payout", {})
+		check(epay.has("reward") and epay.has("total"), "event payout present")
+		check(int(main.profile.event_state("rookie_02")["attempts"]) == 1, "event attempt recorded once")
+		check(int(main.profile.event_state("rookie_02")["wins"]) == (1 if bool(eres.get("win", false)) else 0), "event win recorded iff player won")
+	await process_frame
+
 	# aspect scaling sanity: stage stays inside viewport at 16:9, 20:9, 4:3
 	for vs in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(960, 720)]:
 		root.size = vs
@@ -155,6 +187,23 @@ func _run() -> void:
 
 	# localization & glyph coverage
 	check(GameData.missing_keys.is_empty(), "no missing localization keys during UI run: %s" % str(GameData.missing_keys))
+	var glyph_fonts: Array = []
+	for fp in ["res://assets/fonts/Vazirmatn-Regular.ttf", "res://assets/fonts/Vazirmatn-SemiBold.ttf", "res://assets/fonts/Vazirmatn-Bold.ttf"]:
+		glyph_fonts.append(load(fp))
+	var missing_glyphs: Array = []
+	for k in GameData.loc.keys():
+		var sv: String = str(GameData.loc[k])
+		for i in sv.length():
+			var cp := sv.unicode_at(i)
+			if cp < 32 or cp == 0x200E or cp == 0x200F or (cp >= 0x202A and cp <= 0x202E) or (cp >= 0x2066 and cp <= 0x2069):
+				continue
+			for f in glyph_fonts:
+				if not f.has_char(cp):
+					var tag := "U+%04X in %s" % [cp, k]
+					if not missing_glyphs.has(tag):
+						missing_glyphs.append(tag)
+					break
+	check(missing_glyphs.is_empty(), "Vazirmatn covers every player-facing glyph: %s" % str(missing_glyphs.slice(0, 6)))
 	await process_frame
 	SaveSystem.clear_all(TEST_SAVE)
 	print("UI smoke: %d checks, %d failed" % [checks, fails])

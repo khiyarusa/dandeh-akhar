@@ -194,6 +194,16 @@ static func btn(text: String, style: String = "normal", icon_name: String = "", 
 	return b
 
 
+static func tight_card() -> StyleBoxTexture:
+	init()
+	if not _sb.has("ui_card_tight"):
+		var s: StyleBoxTexture = sbox("ui_card").duplicate()
+		s.content_margin_top = 4
+		s.content_margin_bottom = 4
+		_sb["ui_card_tight"] = s
+	return _sb["ui_card_tight"]
+
+
 static func apply_button_style(b: Button, style: String) -> void:
 	init()
 	match style:
@@ -213,6 +223,7 @@ static func apply_button_style(b: Button, style: String) -> void:
 			b.add_theme_stylebox_override("hover", sbox("ui_tab_active"))
 			b.add_theme_stylebox_override("pressed", sbox("ui_tab_active"))
 			b.add_theme_stylebox_override("focus", sbox("ui_tab_active"))
+			b.add_theme_stylebox_override("disabled", sbox("ui_button_disabled"))
 			b.add_theme_font_size_override("font_size", 15)
 		"tab_active":
 			b.add_theme_stylebox_override("normal", sbox("ui_tab_active"))
@@ -221,14 +232,31 @@ static func apply_button_style(b: Button, style: String) -> void:
 			b.add_theme_stylebox_override("focus", sbox("ui_tab_active"))
 			b.add_theme_color_override("font_color", AMBER)
 			b.add_theme_color_override("font_hover_color", Color("#ffd58c"))
+			b.add_theme_stylebox_override("disabled", sbox("ui_button_disabled"))
 			b.add_theme_font_size_override("font_size", 15)
 		"danger":
+			_apply_normal_styles(b)
 			b.add_theme_color_override("font_color", Color("#ff8a80"))
 			b.add_theme_color_override("font_hover_color", Color("#ffd0c8"))
+			b.add_theme_color_override("font_pressed_color", Color("#ffb0a8"))
 		"small":
+			_apply_normal_styles(b)
 			b.add_theme_font_size_override("font_size", 14)
 		_:
-			pass
+			_apply_normal_styles(b)
+
+
+static func _apply_normal_styles(b: Button) -> void:
+	b.add_theme_stylebox_override("normal", sbox("ui_button"))
+	b.add_theme_stylebox_override("hover", sbox("ui_button_hover"))
+	b.add_theme_stylebox_override("pressed", sbox("ui_button_pressed"))
+	b.add_theme_stylebox_override("disabled", sbox("ui_button_disabled"))
+	b.add_theme_stylebox_override("focus", sbox("ui_button_hover"))
+	b.add_theme_color_override("font_color", CREAM)
+	b.add_theme_color_override("font_hover_color", WHITE)
+	b.add_theme_color_override("font_focus_color", WHITE)
+	b.add_theme_color_override("font_pressed_color", AMBER)
+	b.add_theme_color_override("font_disabled_color", Color("#66707f"))
 
 
 static func panel(style: String = "ui_panel", margin: int = -1) -> PanelContainer:

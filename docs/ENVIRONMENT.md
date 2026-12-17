@@ -1,9 +1,8 @@
-# Foundation audit — 2026-12-13
+# Environment audit
 
-Ubuntu 22.04.5 LTS x86_64, kernel 6.8.0-1073-aws. Two available CPUs.
-At first check: 34 GiB available on a 58 GiB volume; 1910 MiB RAM,
-995 MiB available, 4095 MiB swap (1058 MiB used); load 0.45 / 0.25 / 0.14.
-
-Git 2.34.1, Python 3.10.12, Pillow 12.3.0, curl 7.81.0. Godot, Java/JDK,
-Node, GitHub CLI and unzip were not on PATH. Use Python zipfile and a
-checksum-verified project-local Godot. No local Android toolchain required.
+Audited 2026-12-17 on the development server (Ubuntu 22.04.5, kernel 6.8.0-1073-aws, x86_64):
+- 2 CPUs, 1910 MiB RAM (~950 MiB available at audit), 31 GiB free on a 58 GiB volume, uptime 8 days.
+- Available: git 2.34.1, Python 3.10.12, Pillow 12.3.0, numpy, curl. No system Godot, JDK, Node, unzip or `gh` on PATH.
+- A project-local Godot 4.8 stable binary lives in `.local/` (ignored); Python `zipfile` replaces `unzip`.
+- GitHub authentication is read from an out-of-repo credential file; no token is stored in the repo, logs or command output.
+- No Android SDK/JDK; APK/AAB builds happen only in GitHub Actions (`ubuntu-latest`). Heavy tools were run one at a time (asset generation ~2.9 MB output; Godot headless tests ~25 MB peak RSS behaviour observed via `ulimit -v` guard).

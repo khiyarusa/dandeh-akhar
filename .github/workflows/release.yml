@@ -47,10 +47,17 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK + NDK for Gradle AAB
+      - name: Prepare Android SDK + NDK for Gradle AAB
         run: |
-          yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0" "ndk;28.1.13356709" "cmake;3.10.2.4988404"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          [ -d "$SDK" ] || SDK=/usr/local/lib/android/sdk
+          SM="$(find "$SDK/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -1)"
+          [ -n "$SM" ] || { echo "sdkmanager not found under $SDK"; exit 1; }
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SM" --sdk_root="$SDK" "platform-tools" "platforms;android-36" "build-tools;36.1.0" "ndk;28.1.13356709" "cmake;3.10.2.4988404" > /tmp/sdkmanager.log || { tail -40 /tmp/sdkmanager.log; exit 1; }
+          tail -3 /tmp/sdkmanager.log
+          ls "$SDK/platforms" "$SDK/build-tools"
       - name: Cache Godot editor
         uses: actions/cache@v4
         with:

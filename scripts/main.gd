@@ -17,6 +17,7 @@ var current_params: Dictionary = {}
 var _stack: Array = []
 
 var _full_bg: TextureRect
+var _page_shade: ColorRect
 var _header: Control
 var _currency_lbl: Label
 var _car_lbl: Label
@@ -39,6 +40,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_data_ok = GameData.load_all(true)
 	UiKit.init()
+	theme = UiKit.theme
 	_build_backdrop()
 	audio = Sfx.new()
 	add_child(audio)
@@ -93,6 +95,12 @@ func _build_stage() -> void:
 	bg.size = Vector2(960, 540)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(bg)
+	_page_shade = ColorRect.new()
+	_page_shade.color = Color(0.025, 0.033, 0.05, 0.0)
+	_page_shade.position = Vector2.ZERO
+	_page_shade.size = Vector2(960, 540)
+	_page_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(_page_shade)
 	screen_root = Control.new()
 	screen_root.name = "Screens"
 	screen_root.size = Vector2(960, 540)
@@ -199,7 +207,7 @@ func _on_any_click() -> void:
 func refresh_header() -> void:
 	if _currency_lbl == null:
 		return
-	_currency_lbl.text = GameData.int_num(profile.currency(), true) + " " + GameData.tr_key("currency_short")
+	_currency_lbl.text = GameData.int_num(profile.currency(), true) + " " + GameData.tr_key("currency")
 	_currency_lbl.get_parent().get_parent().reset_size()
 	if _car_lbl != null:
 		_car_lbl.text = GameData.car_name(profile.selected_car())
@@ -237,6 +245,9 @@ func show_screen(screen_name: String, params: Dictionary = {}, push: bool = true
 	scr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_header.visible = screen_name != "race"
 	_back_btn.visible = screen_name != "menu"
+	var shade_alpha := {"menu": 0.0, "garage": 0.22, "tuning": 0.42, "race": 0.0}.get(screen_name, 0.62)
+	_page_shade.visible = screen_name != "race"
+	_page_shade.color = Color(0.025, 0.033, 0.05, float(shade_alpha))
 	refresh_header()
 	if screen_name != "race":
 		audio.play_music("garage")

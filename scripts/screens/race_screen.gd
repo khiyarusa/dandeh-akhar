@@ -2,11 +2,11 @@ extends Control
 ## Side-view drag race: countdown tree, staging, launch window, manual/auto shifts,
 ## deterministic simulation for player and opponent, HUD, controls and results.
 
-const BASE_X := 252.0
-const PLAYER_Y := 379.0
-const OPP_Y := 341.0
-const PLAYER_SCALE := 0.74
-const OPP_SCALE := 0.60
+const BASE_X := 300.0
+const PLAYER_Y := 409.9
+const OPP_Y := 349.4
+const PLAYER_SCALE := 0.66
+const OPP_SCALE := 0.52
 const PX_PER_M := 24.0
 const CAR_R := 0.31
 
@@ -87,7 +87,7 @@ func _ready() -> void:
 	_build_controls()
 	app.audio.play_music("race")
 	app.audio.engine_start()
-	_flash_msg(GameData.tr_key("race_launch_hint"), UiKit.CREAM, 3.2, 18)
+	_flash_msg(GameData.tr_key("race_launch_hint"), UiKit.CREAM, 3.2, 16)
 	_update_hud()
 	_update_cars(0.0)
 
@@ -175,16 +175,16 @@ func _build_hud() -> void:
 	# left: event + progress + timer
 	var lp := _panel(10, 8, 246, 64)
 	_lbl_event = UiKit.lbl(_event_name, 15, UiKit.AMBER, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
-	_lbl_event.position = Vector2(8, 2); _lbl_event.size = Vector2(230, 22)
+	_lbl_event.position = Vector2(72, 2); _lbl_event.size = Vector2(166, 22); _lbl_event.clip_text = true
 	lp.add_child(_lbl_event)
-	_lbl_remain = UiKit.lbl("", 12, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
-	_lbl_remain.position = Vector2(8, 24); _lbl_remain.size = Vector2(160, 18); _lbl_remain.clip_text = true
-	lp.add_child(_lbl_remain)
-	_lbl_timer = UiKit.lbl("۰٫۰۰", 14, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_LEFT)
-	_lbl_timer.position = Vector2(170, 24); _lbl_timer.size = Vector2(68, 18)
+	_lbl_timer = UiKit.lbl("۰٫۰۰", 13, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_LEFT)
+	_lbl_timer.position = Vector2(8, 3); _lbl_timer.size = Vector2(60, 18)
 	lp.add_child(_lbl_timer)
+	_lbl_remain = UiKit.lbl("", 11, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
+	_lbl_remain.position = Vector2(8, 24); _lbl_remain.size = Vector2(230, 18)
+	lp.add_child(_lbl_remain)
 	_bar_progress = PixelBar.new()
-	_bar_progress.position = Vector2(8, 47); _bar_progress.size = Vector2(230, 10)
+	_bar_progress.position = Vector2(8, 46); _bar_progress.size = Vector2(230, 11)
 	_bar_progress.fill_color = UiKit.AMBER
 	lp.add_child(_bar_progress)
 
@@ -208,12 +208,13 @@ func _build_hud() -> void:
 
 	# tachometer
 	_tach = Tachometer.new()
-	_tach.position = Vector2(354, 2); _tach.size = Vector2(212, 152)
+	_tach.position = Vector2(354, 2); _tach.size = Vector2(212, 150)
 	add_child(_tach)
 
 	# flash / feedback text
 	_lbl_flash = UiKit.title("", 26, UiKit.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
-	_lbl_flash.position = Vector2(160, 176); _lbl_flash.size = Vector2(640, 46)
+	_lbl_flash.position = Vector2(150, 166); _lbl_flash.size = Vector2(660, 56)
+	_lbl_flash.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl_flash.add_theme_constant_override("shadow_offset_y", 2)
 	add_child(_lbl_flash)
 
@@ -237,7 +238,7 @@ func _build_controls() -> void:
 	_slider.value_changed.connect(func(v: float): _throttle = v)
 	add_child(_slider)
 
-	_lbl_shift_hint = UiKit.lbl("", 13, UiKit.DIM, "medium", HORIZONTAL_ALIGNMENT_CENTER)
+	_lbl_shift_hint = UiKit.lbl("", 13, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_CENTER)
 	_lbl_shift_hint.position = Vector2(gear_x - 6, 358); _lbl_shift_hint.size = Vector2(218, 22)
 	add_child(_lbl_shift_hint)
 
@@ -535,7 +536,7 @@ func _update_hud() -> void:
 		gear = _psim.gear + 1
 	_lbl_gear.text = GameData.num(float(gear), 0)
 	if _lbl_shift_hint != null:
-		_lbl_shift_hint.text = GameData.tr_key("race_auto_shift_on") if _auto_shift else (GameData.tr_key("race_gear_up") + " / " + GameData.tr_key("race_gear_down") + "  —  " + GameData.tr_key("race_shift_up"))
+		_lbl_shift_hint.text = GameData.tr_key("race_auto_shift_on") if _auto_shift else GameData.tr_key("race_manual_hint")
 	if _btn_auto != null:
 		_btn_auto.text = GameData.tr_key("race_auto_shift_on") if _auto_shift else GameData.tr_key("race_auto_shift_off")
 
@@ -558,7 +559,7 @@ func _update_cars(delta: float) -> void:
 		var ospin := 14.0 if _osim.wheelspin_active else 0.0
 		_car_opp.wheel_speed = ov / CAR_R + ospin
 		var lead: float = _osim.distance - _player_dist()
-		_car_opp.position.x = clampf(BASE_X + lead * PX_PER_M, -150.0, 780.0)
+		_car_opp.position.x = clampf(BASE_X + lead * PX_PER_M, -140.0, 760.0)
 		_car_opp.position.y = OPP_Y
 
 

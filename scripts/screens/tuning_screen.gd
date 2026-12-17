@@ -35,9 +35,6 @@ func _build() -> void:
 	_car.bob_amp = 1.0
 	_car.apply_look(CarView.look_from_profile(cid, installed, paint, cond))
 	add_child(_car)
-	var nm := UiKit.title(GameData.car_name(cid), 22, UiKit.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
-	nm.position = Vector2(16, 284); nm.size = Vector2(500, 28)
-	add_child(nm)
 
 	# ---------------- sliders panel
 	var lp := UiKit.panel("ui_panel")
@@ -71,7 +68,7 @@ func _build() -> void:
 	head.add_child(_legend(UiKit.AMBER, "tuning_curve_torque"))
 	rv.add_child(head)
 	_graph = CurveGraph.new()
-	_graph.custom_minimum_size = Vector2(360, 150)
+	_graph.custom_minimum_size = Vector2(360, 124)
 	rv.add_child(_graph)
 	rv.add_child(UiKit.divider())
 	var grid := GridContainer.new()
@@ -79,7 +76,7 @@ func _build() -> void:
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 4)
 	rv.add_child(grid)
-	var stat_keys := ["stat_power", "stat_torque", "stat_weight", "stat_grip", "stat_zero_hundred", "stat_quarter", "stat_top_speed", "stat_launch_rpm", "stat_shift_time", "tuning_boost", "tuning_gear_ratios", "stat_heat"]
+	var stat_keys := ["stat_power", "stat_torque", "stat_weight", "stat_grip", "stat_zero_hundred", "stat_quarter", "stat_top_speed", "stat_launch_rpm", "stat_shift_time", "tuning_boost"]
 	for k in stat_keys:
 		var kl := UiKit.lbl(GameData.tr_key(k), 13, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
 		kl.custom_minimum_size.x = 160
@@ -174,9 +171,6 @@ func _update_live() -> void:
 	_stat_vals["stat_launch_rpm"].text = GameData.num(s["launch_rpm"], 0) + " ± " + GameData.num(s["launch_window_rpm"], 0)
 	_stat_vals["stat_shift_time"].text = GameData.num(s["shift_time_s"], 2) + " " + GameData.tr_key("unit_sec")
 	_stat_vals["tuning_boost"].text = (GameData.num(s["boost_bar"], 2) + " " + GameData.tr_key("unit_bar")) if s["boost_bar"] > 0.0 else "—"
-	_stat_vals["tuning_gear_ratios"].text = " / ".join((s["gear_ratios"] as Array).map(func(x): return GameData.num(float(x), 2)))
-	var cool := float(_cfg.get("cooling_scale", 1.0))
-	_stat_vals["stat_heat"].text = "×" + GameData.num(cool, 2)
 
 
 func on_leave() -> void:

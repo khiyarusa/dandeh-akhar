@@ -1,20 +1,35 @@
 # Working context
 
 ## Current milestone
+**M3 / MVP complete in code** (post-MVP hardening + CI verification in progress). Owner facts and proposals are in `docs/DECISIONS.md`; build details in `docs/BUILD.md`; design as built in `docs/GDD.md`.
 
-M0 foundations. Owner facts are in `docs/DECISIONS.md`; proposals remain
-explicitly marked there. The local Godot binary is `.local/godot` and is ignored.
+## Implemented
+- `data/`: `cars.json` (3 cars + 5 paints), `parts.json` (32 parts, 12 categories), `events.json` (3 leagues, 12 events), `opponents.json` (12 AI builds/traits), `balance/core.json`, `localization/fa.json` (510 strings). Authored deterministically by `tools/data/build_data.py`.
+- `scripts/core/`: `game_data.gd`, `drag_sim.gd`, `build_calc.gd`, `game_profile.gd`, `save_system.gd`, `sfx.gd`.
+- `scripts/ui/`: `ui_kit.gd`, `pixel_bar.gd`, `curve_graph.gd`, `car_view.gd`, `throttle_slider.gd`, `tachometer.gd`.
+- `scripts/screens/`: `menu`, `garage`, `shop`, `tuning`, `events`, `race`, `result`, `settings`, `about`.
+- `scripts/main.gd` + `scenes/main.tscn`: stage scaling, header, navigation, modals, toast, save/profile/audio wiring.
+- `tools/artgen/`: `generate_assets.py`, `verify_assets.py`, `contact_sheet.py`, `cars.py`, `scenes.py`, `uiart.py`, `audio.py`, `lib/pixel.py`; 201 generated files + 3 previews; deterministic hash check passes.
+- `tests/`: `test_runner.gd` (1173 checks), `ui_smoke.gd` (90 checks incl. full race → result), `capture_shots.gd` (CI Xvfb screenshots).
+- `.github/workflows/`: `ci.yml` (test + Android debug APK + screenshots), `art-preview.yml`, `release.yml` (manual, secret-gated signed AAB).
+- Docs: README (Persian + English), GDD, DECISIONS, BUILD, LICENSES, ART_GUIDE, ENVIRONMENT, PERF, this file.
 
-## Verified environment
+## Verified locally
+- `python3 tools/artgen/verify_assets.py` → 201 generated + 3 preview files match committed hashes; manifest/icon/dimension checks pass.
+- `godot --headless --path . --import` → clean.
+- `tests/test_runner.gd` → 1173 passed, 0 failed.
+- `tests/ui_smoke.gd` → 90 checks, 0 failed (headless; includes a full simulated test-lane race → result screen, all screens, all 32 shop details).
+- No Android build or device test has run locally (by design). CI build/screenshot results are tracked in GitHub Actions runs; see final report for run/artifact IDs.
 
-See `docs/ENVIRONMENT.md`. The host has two available CPUs, about 1 GiB RAM
-available, and no JDK, Android SDK, Godot or GitHub CLI on PATH. Do not run an
-Android build on this host.
+## Facts to retain
+- Godot 4.8 stable; checksums in `docs/BUILD.md`; `scripts/ci/setup_godot.sh` handles editor/templates.
+- Save format version 3; corrupt saves preserved as `save.corrupt.json`; backup rotation `save.json` → `save.bak`.
+- `GameData.tr_key` records missing keys; UI smoke fails if `GameData.missing_keys` is non-empty. All glyphs used by `fa.json` exist in Vazirmatn (checked with `Font.has_char`).
+- Provisional launcher icon = candidate B (gauge); owner may choose another candidate.
+- Owner credit only in About footer + README.
+- Keep heavy tools serialized on the dev host; Android work is CI-only.
 
-## Next facts to retain
-
-- Android build belongs in GitHub Actions only.
-- Never read or copy credential files into the repository or command output.
-- Generated art must be reproducible with `tools/artgen/generate_assets.py`.
-- Player-facing strings belong only in `data/localization/fa.json` once the
-  runtime data layer is expanded.
+## Known remaining work / risks
+- Real-device testing not done: install, Persian shaping on device, multi-touch slider, background/resume, frame timings, memory.
+- Atlas packing and draw-call profiling are follow-ups.
+- Release workflow is untested end-to-end until keystore secrets exist; it is manual and refused without all six secrets.

@@ -1,13 +1,8 @@
 # Rights and dependencies
 
-- Original code and tooling: [MIT](../LICENSE).
-- Original game art and generated launcher assets: copyright retained by the
-  creator, all rights reserved pending a separate art license; generator code
-  is MIT. No third-party vehicle designs or audio included.
-- [Vazirmatn Bold v33.003](https://github.com/rastikerdar/vazirmatn/tree/v33.003),
-  SIL OFL 1.1, unmodified Persian UI font; see `assets/fonts/OFL.txt`.
-- [Godot 4.8](https://godotengine.org/license/), MIT, runtime/editor;
-  bundled engine and third-party notices in `assets/notices/`.
-- [Pillow](https://github.com/python-pillow/Pillow/blob/main/LICENSE), MIT-CMU,
-  build-time image generator only. [Python](https://docs.python.org/3/license.html),
-  PSF License, build and validation scripts only.
+- **Code, shaders, data and tooling**: MIT, see [LICENSE](../LICENSE).
+- **Game art, UI art, icon candidates, backgrounds and audio**: original works generated deterministically by scripts in `tools/artgen/` and owned by the project/creator; no third-party images, textures, sound samples or models are included. They are distributed under the same MIT license unless the owner later chooses a separate art license.
+- **Font**: Vazirmatn (Regular, Medium, SemiBold, Bold) v33.003, SIL Open Font License 1.1 — unmodified TTF files in `assets/fonts/` with `assets/fonts/OFL.txt`. Source: https://github.com/rastikerdar/vazirmatn
+- **Engine**: Godot Engine 4.8 stable, MIT; export templates and engine attribution are bundled by Godot in the APK. https://godotengine.org/license/
+- **Build-time Python libraries** (not shipped in the APK): Pillow (MIT-CMU), numpy (BSD-3-Clause), Python (PSF).
+- **No trademarks**: all car names, silhouettes and badges are fictional. No manufacturer logos, real model reproductions, or unlicensed audio/fonts are used.

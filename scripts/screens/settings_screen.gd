@@ -40,7 +40,8 @@ func _build() -> void:
 	for it in items:
 		var key := str(it[0])
 		var on: bool = app.profile.setting(key)
-		var rowp := UiKit.panel("ui_card", 0)
+		var rowp := PanelContainer.new()
+		rowp.add_theme_stylebox_override("panel", UiKit.tight_card())
 		rowp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var h := UiKit.hbox(8)
 		rowp.add_child(h)
