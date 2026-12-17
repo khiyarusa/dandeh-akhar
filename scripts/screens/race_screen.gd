@@ -2,13 +2,19 @@ extends Control
 ## Side-view drag race: countdown tree, staging, launch window, manual/auto shifts,
 ## deterministic simulation for player and opponent, HUD, controls and results.
 
-const BASE_X := 300.0
-const PLAYER_Y := 411.9
-const OPP_Y := 331.4
-const PLAYER_SCALE := 0.66
-const OPP_SCALE := 0.52
+const BASE_X := 286.0
+const PLAYER_Y := 407.0
+const OPP_Y := 312.0
+const PLAYER_SCALE := 0.68
+const OPP_SCALE := 0.56
 const PX_PER_M := 24.0
 const CAR_R := 0.31
+
+const TREE_X := 282.0
+const TREE_Y := 10.0
+const TREE_W := 62.0
+const TREE_H := 148.0
+const TREE_CX := 313.0
 
 var app
 var params: Dictionary = {}
@@ -72,7 +78,6 @@ var _bar_progress: PixelBar
 var _lbl_speed: Label
 var _lbl_gear: Label
 var _lbl_flash: Label
-var _lbl_shift_hint: Label
 var _btn_up: Button
 var _btn_down: Button
 var _btn_auto: Button
@@ -87,7 +92,7 @@ func _ready() -> void:
 	_build_controls()
 	app.audio.play_music("race")
 	app.audio.engine_start()
-	_flash_msg(GameData.tr_key("race_launch_hint"), UiKit.CREAM, 3.2, 16)
+	_flash_msg(GameData.tr_key("race_launch_hint"), UiKit.CREAM, 3.2, 16.5)
 	_update_hud()
 	_update_cars(0.0)
 
@@ -162,9 +167,23 @@ func _build_car_nodes() -> void:
 		add_child(_car_opp)
 
 
-func _panel(x: float, y: float, w: float, h: float, style: String = "ui_panel_soft") -> Panel:
+func _glass_sbox(radius: int = 12, shadow: int = 8) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.anti_aliasing = true
+	s.bg_color = Color(0.04, 0.062, 0.10, 0.92)
+	s.border_color = Color(0.2, 0.28, 0.4, 0.9)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(radius)
+	if shadow > 0:
+		s.shadow_color = Color(0, 0, 0, 0.32)
+		s.shadow_size = shadow
+		s.shadow_offset = Vector2(0, 3)
+	return s
+
+
+func _glass(x: float, y: float, w: float, h: float) -> Panel:
 	var p := Panel.new()
-	p.add_theme_stylebox_override("panel", UiKit.sbox(style))
+	p.add_theme_stylebox_override("panel", _glass_sbox(12, 8))
 	p.position = Vector2(x, y); p.size = Vector2(w, h)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(p)
@@ -172,80 +191,100 @@ func _panel(x: float, y: float, w: float, h: float, style: String = "ui_panel_so
 
 
 func _build_hud() -> void:
-	# left: event + progress + timer
-	var lp := _panel(10, 8, 246, 64)
-	_lbl_event = UiKit.lbl(_event_name, 15, UiKit.AMBER, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
-	_lbl_event.position = Vector2(72, 2); _lbl_event.size = Vector2(166, 22); _lbl_event.clip_text = true
+	# left: event + timer + remaining + progress
+	var lp := _glass(12, 10, 252, 62)
+	_lbl_event = UiKit.lbl(_event_name, 14, UiKit.AMBER, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
+	_lbl_event.position = Vector2(10, 4); _lbl_event.size = Vector2(150, 22); _lbl_event.clip_text = true
 	lp.add_child(_lbl_event)
-	_lbl_timer = UiKit.lbl("۰٫۰۰", 13, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_LEFT)
-	_lbl_timer.position = Vector2(8, 3); _lbl_timer.size = Vector2(60, 18)
+	_lbl_timer = UiKit.lbl("۰٫۰۰", 14.5, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_LEFT)
+	_lbl_timer.position = Vector2(160, 4); _lbl_timer.size = Vector2(82, 22)
 	lp.add_child(_lbl_timer)
-	_lbl_remain = UiKit.lbl("", 11, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
-	_lbl_remain.position = Vector2(8, 24); _lbl_remain.size = Vector2(230, 18)
+	_lbl_remain = UiKit.lbl("", 10.5, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
+	_lbl_remain.position = Vector2(10, 25); _lbl_remain.size = Vector2(232, 17)
 	lp.add_child(_lbl_remain)
 	_bar_progress = PixelBar.new()
-	_bar_progress.position = Vector2(8, 46); _bar_progress.size = Vector2(230, 11)
+	_bar_progress.position = Vector2(10, 45); _bar_progress.size = Vector2(232, 6)
+	_bar_progress.show_ticks = false
 	_bar_progress.fill_color = UiKit.AMBER
 	lp.add_child(_bar_progress)
 
-	# right: gear + speed
-	var rp := _panel(716, 8, 232, 64)
-	var gl := UiKit.lbl(GameData.tr_key("race_gear"), 11, UiKit.DIM, "medium", HORIZONTAL_ALIGNMENT_CENTER)
-	gl.position = Vector2(8, 3); gl.size = Vector2(64, 16)
+	# right: speed + gear
+	var rp := _glass(698, 10, 250, 74)
+	var gl := UiKit.lbl(GameData.tr_key("race_gear"), 10.5, UiKit.DIM, "medium", HORIZONTAL_ALIGNMENT_CENTER)
+	gl.position = Vector2(12, 5); gl.size = Vector2(62, 16)
 	rp.add_child(gl)
-	_lbl_gear = UiKit.lbl("۱", 36, UiKit.AMBER, "bold", HORIZONTAL_ALIGNMENT_CENTER)
-	_lbl_gear.position = Vector2(8, 16); _lbl_gear.size = Vector2(64, 44)
+	_lbl_gear = UiKit.lbl("۱", 27, UiKit.AMBER_BRIGHT, "bold", HORIZONTAL_ALIGNMENT_CENTER)
+	_lbl_gear.position = Vector2(12, 21); _lbl_gear.size = Vector2(62, 44)
 	rp.add_child(_lbl_gear)
 	var vdiv := ColorRect.new(); vdiv.color = UiKit.LINE
-	vdiv.position = Vector2(78, 10); vdiv.size = Vector2(1, 44)
+	vdiv.position = Vector2(84, 12); vdiv.size = Vector2(1, 50)
+	vdiv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rp.add_child(vdiv)
 	_lbl_speed = UiKit.lbl("۰", 38, UiKit.CREAM, "bold", HORIZONTAL_ALIGNMENT_RIGHT)
-	_lbl_speed.position = Vector2(84, 0); _lbl_speed.size = Vector2(138, 42)
+	_lbl_speed.position = Vector2(94, 2); _lbl_speed.size = Vector2(146, 44)
 	rp.add_child(_lbl_speed)
-	var unit := UiKit.lbl(GameData.tr_key("unit_kmh"), 11, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
-	unit.position = Vector2(84, 42); unit.size = Vector2(138, 16)
+	var unit := UiKit.lbl(GameData.tr_key("unit_kmh"), 10.5, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
+	unit.position = Vector2(94, 46); unit.size = Vector2(146, 17)
 	rp.add_child(unit)
 
 	# tachometer
 	_tach = Tachometer.new()
-	_tach.position = Vector2(354, 2); _tach.size = Vector2(212, 150)
+	_tach.position = Vector2(354, 10); _tach.size = Vector2(252, 146)
 	add_child(_tach)
 
 	# flash / feedback text
 	_lbl_flash = UiKit.title("", 26, UiKit.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
-	_lbl_flash.position = Vector2(150, 166); _lbl_flash.size = Vector2(660, 56)
+	_lbl_flash.position = Vector2(140, 162); _lbl_flash.size = Vector2(680, 56)
 	_lbl_flash.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_flash.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	_lbl_flash.add_theme_constant_override("shadow_offset_y", 2)
 	add_child(_lbl_flash)
 
 	# quit + auto shift toggle under the left HUD
-	_btn_quit = UiKit.btn(GameData.tr_key("race_quit_short"), "small", "close", Vector2(92, 32), 13)
-	_btn_quit.position = Vector2(10, 80); _btn_quit.size = Vector2(92, 32)
+	_btn_quit = UiKit.btn(GameData.tr_key("race_quit_short"), "pill", "close", Vector2(88, 32), 12.5)
+	_btn_quit.position = Vector2(12, 80); _btn_quit.size = Vector2(88, 32)
+	_btn_quit.add_theme_constant_override("icon_max_width", 14)
 	_btn_quit.pressed.connect(_ask_quit)
 	add_child(_btn_quit)
-	_btn_auto = UiKit.btn(GameData.tr_key("race_auto_shift_on") if _auto_shift else GameData.tr_key("race_auto_shift_off"), "small", "auto", Vector2(164, 32), 13)
-	_btn_auto.position = Vector2(108, 80); _btn_auto.size = Vector2(164, 32)
+	_btn_auto = UiKit.btn(GameData.tr_key("race_auto_shift_on") if _auto_shift else GameData.tr_key("race_auto_shift_off"), "pill_active" if _auto_shift else "pill", "auto", Vector2(160, 32), 12.5)
+	_btn_auto.position = Vector2(106, 80); _btn_auto.size = Vector2(160, 32)
+	_btn_auto.add_theme_constant_override("icon_max_width", 15)
 	_btn_auto.pressed.connect(_toggle_auto)
 	add_child(_btn_auto)
 
 
+func _add_shift_content(b: Button, symbol: String, caption: String, sym_col: Color, cap_col: Color) -> void:
+	var sl := UiKit.lbl(symbol, 46, sym_col, "bold", HORIZONTAL_ALIGNMENT_CENTER)
+	sl.position = Vector2(0, 4); sl.size = Vector2(92, 58)
+	sl.add_theme_constant_override("shadow_offset_y", 0)
+	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(sl)
+	var cl := UiKit.lbl(caption, 10.5, cap_col, "semi", HORIZONTAL_ALIGNMENT_CENTER)
+	cl.position = Vector2(3, 74); cl.size = Vector2(86, 20)
+	cl.clip_text = true
+	cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(cl)
+
+
 func _build_controls() -> void:
-	var thr_x := 20.0 if _left_hand else 824.0
-	var gear_x := 736.0 if _left_hand else 24.0
+	var thr_x := 14.0 if _left_hand else 846.0
+	var gear_x := 960.0 - 14.0 - 192.0 if _left_hand else 16.0
 	_slider = ThrottleSlider.new()
-	_slider.position = Vector2(thr_x, 292)
-	_slider.size = Vector2(120, 230)
+	_slider.position = Vector2(thr_x, 284)
+	_slider.size = Vector2(100, 242)
 	_slider.value_changed.connect(func(v: float): _throttle = v)
 	add_child(_slider)
 
-	_btn_down = UiKit.btn(GameData.tr_key("race_gear_down"), "normal", "", Vector2(100, 100), 40)
-	_btn_down.position = Vector2(gear_x, 390); _btn_down.size = Vector2(100, 100)
+	_btn_down = UiKit.btn("", "normal", "", Vector2(92, 106), 30)
+	_btn_down.position = Vector2(gear_x, 414); _btn_down.size = Vector2(92, 106)
 	_btn_down.tooltip_text = GameData.tr_key("race_shift_down")
+	_add_shift_content(_btn_down, "−", GameData.tr_key("race_shift_down"), UiKit.CREAM, UiKit.DIM)
 	_btn_down.pressed.connect(_on_shift_down)
 	add_child(_btn_down)
-	_btn_up = UiKit.btn(GameData.tr_key("race_gear_up"), "accent", "", Vector2(100, 100), 40)
-	_btn_up.position = Vector2(gear_x + 106, 390); _btn_up.size = Vector2(100, 100)
+	_btn_up = UiKit.btn("", "accent", "", Vector2(92, 106), 30)
+	_btn_up.position = Vector2(gear_x + 100, 414); _btn_up.size = Vector2(92, 106)
 	_btn_up.tooltip_text = GameData.tr_key("race_shift_up")
+	_add_shift_content(_btn_up, "+", GameData.tr_key("race_shift_up"), UiKit.INK, Color(UiKit.INK.r, UiKit.INK.g, UiKit.INK.b, 0.8))
 	_btn_up.pressed.connect(_on_shift_up)
 	add_child(_btn_up)
 
@@ -276,10 +315,7 @@ func _toggle_auto() -> void:
 	if _psim != null:
 		_psim.auto_shift = _auto_shift
 	_btn_auto.text = GameData.tr_key("race_auto_shift_on") if _auto_shift else GameData.tr_key("race_auto_shift_off")
-	if _auto_shift:
-		UiKit.apply_button_style(_btn_auto, "tab_active")
-	else:
-		UiKit.apply_button_style(_btn_auto, "small")
+	UiKit.apply_button_style(_btn_auto, "pill_active" if _auto_shift else "pill")
 
 
 func _on_shift_up() -> void:
@@ -400,7 +436,7 @@ func _process_countdown(delta: float) -> void:
 	if _count_t >= 3.0:
 		_phase = "racing"
 		_go_t = 0.0
-		_flash_msg(GameData.tr_key("race_go"), UiKit.GREEN, 0.9, 40)
+		_flash_msg(GameData.tr_key("race_go"), UiKit.GREEN, 0.9, 42)
 		if _auto_launch:
 			if _slider != null:
 				_slider.value = 1.0
@@ -459,7 +495,7 @@ func _finish_race() -> void:
 	app.audio.squeal_set(false)
 	app.audio.stop_all_race()
 	app.audio.play("finish")
-	_flash_msg(GameData.tr_key("race_finish"), UiKit.AMBER, 5.0, 36)
+	_flash_msg(GameData.tr_key("race_finish"), UiKit.AMBER, 5.0, 38)
 	_prepare_result()
 
 
@@ -553,7 +589,7 @@ func _update_cars(delta: float) -> void:
 		var ospin := 14.0 if _osim.wheelspin_active else 0.0
 		_car_opp.wheel_speed = ov / CAR_R + ospin
 		var lead: float = _osim.distance - _player_dist()
-		_car_opp.position.x = clampf(BASE_X + lead * PX_PER_M, -140.0, 760.0)
+		_car_opp.position.x = clampf(BASE_X + lead * PX_PER_M, -150.0, 760.0)
 		_car_opp.position.y = OPP_Y
 
 
@@ -578,23 +614,29 @@ func _draw() -> void:
 	# finish gantry and checkered strip
 	var gx := BASE_X + (_distance - pd) * PX_PER_M - 140.0
 	if gx > -320.0 and gx < 1000.0:
-		draw_texture(_gantry_tex, Vector2(gx, 108.0))
+		draw_texture(_gantry_tex, Vector2(gx, 96.0))
 		var fx := gx + 140.0 - 8.0
-		for row in range(14):
+		for row in range(15):
 			for col in range(3):
-				var cy := 402.0 + row * 10.0
+				var cy := 388.0 + row * 10.0
 				var colr := Color("#f2efe6") if (row + col) % 2 == 0 else Color("#111419")
 				draw_rect(Rect2(fx + col * 6.0, cy, 6.0, 10.0), colr)
 
-	# drag tree
-	draw_style_box(UiKit.sbox("ui_panel_soft"), Rect2(270, 8, 76, 140))
+	# soft floor shade so the controls sit cleanly over the asphalt
+	draw_polygon(
+		PackedVector2Array([Vector2(0, 372), Vector2(960, 372), Vector2(960, 540), Vector2(0, 540)]),
+		PackedColorArray([Color(0.02, 0.03, 0.05, 0.0), Color(0.02, 0.03, 0.05, 0.0), Color(0.02, 0.03, 0.05, 0.52), Color(0.02, 0.03, 0.05, 0.52)])
+	)
+
+	# drag tree housing + lights
+	draw_style_box(_glass_sbox(16, 8), Rect2(TREE_X, TREE_Y, TREE_W, TREE_H))
 	var lit_ambers := 0
 	if _phase == "countdown":
 		lit_ambers = int(clampf(floorf(_count_t) + 1.0, 0.0, 3.0))
 	var green_on := _phase == "racing" or _phase == "finish"
 	for i in 4:
-		var cy := 28.0 + i * 31.0
-		var cx := 308.0
+		var cy := 36.0 + i * 30.0
+		var cx := TREE_CX
 		var col := UiKit.AMBER if i < 3 else UiKit.GREEN
 		var on := false
 		if i < 3:
@@ -602,11 +644,11 @@ func _draw() -> void:
 		else:
 			on = green_on
 		if on:
-			draw_circle(Vector2(cx, cy), 20.0, Color(col.r, col.g, col.b, 0.18))
-			draw_circle(Vector2(cx, cy), 15.0, Color("#0a0d12"))
-			draw_circle(Vector2(cx, cy), 12.0, col)
-			draw_circle(Vector2(cx - 3.0, cy - 3.0), 4.0, Color(1, 1, 1, 0.75))
+			draw_circle(Vector2(cx, cy), 18.0, Color(col.r, col.g, col.b, 0.2))
+			draw_circle(Vector2(cx, cy), 14.0, Color("#080c13"))
+			draw_circle(Vector2(cx, cy), 11.5, col)
+			draw_circle(Vector2(cx - 3.0, cy - 3.0), 3.8, Color(1, 1, 1, 0.72))
 		else:
-			draw_circle(Vector2(cx, cy), 15.0, Color("#0a0d12"))
-			draw_circle(Vector2(cx, cy), 12.0, col.darkened(0.76))
-			draw_arc(Vector2(cx, cy), 13.0, 0.0, TAU, 20, Color("#253044"), 1.0)
+			draw_circle(Vector2(cx, cy), 14.0, Color("#080c13"))
+			draw_circle(Vector2(cx, cy), 11.5, col.darkened(0.78))
+			draw_arc(Vector2(cx, cy), 12.5, 0.0, TAU, 24, Color("#263348"), 1.2, true)

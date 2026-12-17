@@ -1,5 +1,5 @@
 extends Control
-## Parts shop: category tabs, cards with icons, detail panel with buy/install/remove.
+## Parts shop: category tabs, part cards, detail panel with buy/install/remove.
 
 var app
 var params: Dictionary = {}
@@ -34,108 +34,119 @@ func _build() -> void:
 	var parts_in_cat: Array = GameData.category_parts(_cat)
 	if _sel == "" or not parts_in_cat.has(_sel):
 		_sel = str(parts_in_cat[0]) if parts_in_cat.size() > 0 else ""
-	# ---------------- category tabs (2 rows x 6)
+
+	# ---------------- category tabs (2 rows x 6, full width)
 	var grid := GridContainer.new()
 	grid.columns = 6
-	grid.position = Vector2(16, 64)
+	grid.position = Vector2(16, 62)
 	grid.add_theme_constant_override("h_separation", 5)
 	grid.add_theme_constant_override("v_separation", 5)
 	add_child(grid)
 	for cat in GameData.categories:
 		var cid_cat := str(cat["id"])
 		var active := cid_cat == _cat
-		var b := UiKit.btn(GameData.category_name(cid_cat), "tab_active" if active else "tab", "", Vector2(150, 34), 14)
+		var b := UiKit.btn(GameData.category_name(cid_cat), "tab_active" if active else "tab", "", Vector2(150, 29), 13)
 		b.pressed.connect(func(): _refresh(cid_cat, ""))
 		grid.add_child(b)
-	# count + current car
-	var info := UiKit.lbl(GameData.tr_key("select_car") + ": " + GameData.car_name(cid) + "   •   " + GameData.tr_key("shop_hint"), 13, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
-	info.position = Vector2(316, 140); info.size = Vector2(628, 20)
-	add_child(info)
 
-	# ---------------- part cards (dark backing so empty grid slots stay readable)
-	var backing := Panel.new()
-	backing.add_theme_stylebox_override("panel", UiKit.sbox("ui_panel_soft"))
-	backing.position = Vector2(10, 160); backing.size = Vector2(586, 232)
-	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(backing)
-	var area_x := 16.0
-	var area_y := 164.0
-	var card_w := 282.0
-	var card_h := 100.0
-	var idx := 0
+	# ---------------- left: collection panel
+	var lp := UiKit.panel("ui_panel")
+	lp.position = Vector2(16, 130); lp.size = Vector2(570, 394)
+	add_child(lp)
+	var lv := UiKit.vbox(7)
+	lp.add_child(lv)
+	var lhead := UiKit.hbox(8)
+	lhead.add_child(UiKit.title(GameData.category_name(_cat), 17, UiKit.CREAM, HORIZONTAL_ALIGNMENT_RIGHT))
+	lhead.add_child(UiKit.spacer(0, 0, true, false))
+	lhead.add_child(UiKit.icon("car", 16))
+	lhead.add_child(UiKit.lbl(GameData.tr_key("select_car") + ": " + GameData.car_name(cid), 12, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT))
+	lv.add_child(lhead)
+	lv.add_child(UiKit.divider())
+
+	var pgrid := GridContainer.new()
+	pgrid.columns = 2
+	pgrid.add_theme_constant_override("h_separation", 8)
+	pgrid.add_theme_constant_override("v_separation", 8)
+	pgrid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lv.add_child(pgrid)
 	for pid in parts_in_cat:
 		var p: Dictionary = GameData.parts[pid]
-		var col := idx % 2
-		var row := idx / 2
-		var x := area_x + col * (card_w + 10.0)
-		var y := area_y + row * (card_h + 9.0)
-		add_child(_part_card(pid, p, x, y, card_w, card_h))
-		idx += 1
+		pgrid.add_child(_part_card(pid, p))
 	if parts_in_cat.is_empty():
-		var nl := UiKit.lbl(GameData.tr_key("no_parts_in_category"), 16, UiKit.DIM)
-		nl.position = Vector2(16, 190); nl.size = Vector2(500, 30)
-		add_child(nl)
+		var nl := UiKit.lbl(GameData.tr_key("no_parts_in_category"), 15, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
+		nl.custom_minimum_size = Vector2(500, 60)
+		lv.add_child(nl)
 
-	# guided action hint under the cards
-	var tip_panel := UiKit.panel("ui_panel_soft")
-	tip_panel.position = Vector2(16, 396); tip_panel.size = Vector2(574, 130)
-	add_child(tip_panel)
-	var tv := UiKit.vbox(6)
-	tip_panel.add_child(tv)
-	tv.add_child(UiKit.lbl(GameData.tr_key("shop_section_tradeoff"), 14, UiKit.AMBER, "semi", HORIZONTAL_ALIGNMENT_RIGHT))
-	if _sel != "" and GameData.parts.has(_sel):
-		tv.add_child(UiKit.lbl(GameData.tr_key(GameData.parts[_sel]["tradeoff_key"]), 15, UiKit.CREAM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true))
-		var lines := BuildCalc.modifier_lines(GameData.parts[_sel])
-		var flow := HFlowContainer.new()
-		flow.add_theme_constant_override("h_separation", 6)
-		flow.add_theme_constant_override("v_separation", 6)
-		for ln in lines:
-			flow.add_child(UiKit.chip(ln, "ui_chip_teal", 12, UiKit.CREAM))
-		tv.add_child(flow)
-	tv.add_child(UiKit.lbl(GameData.tr_key("shop_uninstall_note"), 12, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true))
+	lv.add_child(UiKit.spacer(0, 0, false, true))
 
-	# ---------------- detail panel
+	# footnote panel (how uninstalling works)
+	var note := UiKit.panel("ui_card_soft")
+	lv.add_child(note)
+	var nh := UiKit.hbox(10)
+	note.add_child(nh)
+	var ntile := UiKit.tile("info", 20, 34)
+	ntile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nh.add_child(ntile)
+	var ntxt := UiKit.lbl(GameData.tr_key("shop_uninstall_note"), 12, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true)
+	ntxt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ntxt.add_theme_constant_override("line_spacing", 2)
+	nh.add_child(ntxt)
+
+	# ---------------- right: detail panel
 	var dp := UiKit.panel("ui_panel")
-	dp.position = Vector2(604, 164); dp.size = Vector2(340, 362)
+	dp.position = Vector2(598, 130); dp.size = Vector2(346, 394)
 	add_child(dp)
-	var dv := UiKit.vbox(7)
+	var dv := UiKit.vbox(6)
 	dp.add_child(dv)
 	if _sel == "" or not GameData.parts.has(_sel):
-		dv.add_child(UiKit.lbl(GameData.tr_key("no_parts_in_category"), 16, UiKit.DIM))
+		dv.add_child(UiKit.lbl(GameData.tr_key("no_parts_in_category"), 15, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT))
 		return
 	var part: Dictionary = GameData.parts[_sel]
 	var is_owned: bool = app.profile.owns_part(_sel)
 	var installed_here: bool = app.profile.installed(cid).has(_sel)
-	var other: String = app.profile.part_installed_anywhere(_sel)
+
 	var top := UiKit.hbox(10)
 	var tile := PanelContainer.new()
 	tile.add_theme_stylebox_override("panel", UiKit.sbox("ui_icon_tile"))
-	tile.add_child(UiKit.part_icon(str(part["icon"]), 64))
+	tile.custom_minimum_size = Vector2(62, 62)
+	tile.add_child(UiKit.part_icon(str(part["icon"]), 52))
 	top.add_child(tile)
-	var tv2 := UiKit.vbox(2)
+	var tv2 := UiKit.vbox(3)
 	tv2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tv2.add_child(UiKit.title(GameData.tr_key(part["name_key"]), 20, UiKit.CREAM, HORIZONTAL_ALIGNMENT_RIGHT))
+	var name_l := UiKit.lbl(GameData.tr_key(part["name_key"]), 19, UiKit.CREAM, "bold", HORIZONTAL_ALIGNMENT_RIGHT, true)
+	name_l.add_theme_constant_override("line_spacing", 0)
+	tv2.add_child(name_l)
 	var chips := UiKit.hbox(5)
-	chips.add_child(UiKit.chip(GameData.category_name(str(part["category"])), "ui_chip", 12, UiKit.CREAM))
+	chips.add_child(UiKit.chip(GameData.category_name(str(part["category"])), "ui_chip", 11, UiKit.CREAM))
 	var rstyle := "ui_chip"
 	match str(part["rarity"]):
 		"uncommon": rstyle = "ui_chip_teal"
 		"rare": rstyle = "ui_chip_amber"
 		"epic": rstyle = "ui_chip_red"
-	chips.add_child(UiKit.chip(GameData.tr_key("rarity_" + str(part["rarity"])), rstyle, 12, UiKit.CREAM))
+	chips.add_child(UiKit.chip(GameData.tr_key("rarity_" + str(part["rarity"])), rstyle, 11, UiKit.CREAM))
 	tv2.add_child(chips)
 	top.add_child(tv2)
 	dv.add_child(top)
 	dv.add_child(UiKit.divider())
-	dv.add_child(UiKit.lbl(GameData.tr_key("shop_section_desc"), 13, UiKit.AMBER, "semi", HORIZONTAL_ALIGNMENT_RIGHT))
-	dv.add_child(UiKit.lbl(GameData.tr_key(part["desc_key"]), 14, UiKit.CREAM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true))
-	dv.add_child(UiKit.lbl(GameData.tr_key("shop_section_tradeoff") + ": " + GameData.tr_key(part["tradeoff_key"]), 13, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true))
+
+	dv.add_child(UiKit.section_label(GameData.tr_key("shop_section_desc")))
+	var desc_l := UiKit.lbl(GameData.tr_key(part["desc_key"]), 13, UiKit.CREAM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true)
+	desc_l.add_theme_constant_override("line_spacing", 2)
+	dv.add_child(desc_l)
 	dv.add_child(UiKit.divider())
+
+	var trade := UiKit.hbox(6)
+	trade.add_child(UiKit.section_label(GameData.tr_key("shop_section_tradeoff")))
+	trade.add_child(UiKit.spacer(0, 0, true, false))
+	dv.add_child(trade)
+	var tr_l := UiKit.lbl(GameData.tr_key(part["tradeoff_key"]), 12.5, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true)
+	tr_l.add_theme_constant_override("line_spacing", 2)
+	dv.add_child(tr_l)
 	var flow2 := HFlowContainer.new()
 	flow2.add_theme_constant_override("h_separation", 5)
 	flow2.add_theme_constant_override("v_separation", 5)
 	for ln in BuildCalc.modifier_lines(part):
-		flow2.add_child(UiKit.chip(ln, "ui_chip_teal", 12, UiKit.CREAM))
+		flow2.add_child(UiKit.chip(ln, "ui_chip_teal", 11.5, UiKit.CREAM))
 	dv.add_child(flow2)
 	dv.add_child(UiKit.spacer(0, 0, false, true))
 
@@ -156,10 +167,9 @@ func _build() -> void:
 	elif installed_here:
 		action_kind = "uninstall"
 		action_text = GameData.tr_key("btn_uninstall")
-		action_style = "normal"
+		action_style = "danger"
 		can = true
 		msg = GameData.tr_key("installed")
-		action_style = "danger"
 	elif code == "":
 		action_kind = "install"
 		action_text = GameData.tr_key("btn_install")
@@ -184,17 +194,19 @@ func _build() -> void:
 			_:
 				msg = GameData.tr_key("locked")
 	if msg != "":
-		dv.add_child(UiKit.lbl(msg, 13, UiKit.AMBER if can else UiKit.RED, "medium", HORIZONTAL_ALIGNMENT_RIGHT, true))
-	var action := UiKit.btn(action_text, action_style, "shop" if action_kind == "buy" else ("wrench" if action_kind == "install" else "close"), Vector2(0, 46), 16)
+		var ml := UiKit.lbl(msg, 12.5, UiKit.AMBER if can else UiKit.RED, "medium", HORIZONTAL_ALIGNMENT_RIGHT, true)
+		dv.add_child(ml)
+	var action := UiKit.btn(action_text, action_style, "shop" if action_kind == "buy" else ("wrench" if action_kind == "install" else "close"), Vector2(0, 44), 15)
 	action.disabled = not can
 	if can:
 		action.pressed.connect(func(): _do_action(action_kind))
 	dv.add_child(action)
 
 
-func _part_card(pid: String, p: Dictionary, x: float, y: float, w: float, h: float) -> Button:
+func _part_card(pid: String, p: Dictionary) -> Button:
+	var w := 267.5
+	var h := 100.0
 	var b := Button.new()
-	b.position = Vector2(x, y); b.size = Vector2(w, h)
 	b.custom_minimum_size = Vector2(w, h)
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -202,21 +214,24 @@ func _part_card(pid: String, p: Dictionary, x: float, y: float, w: float, h: flo
 	b.add_theme_stylebox_override("normal", UiKit.sbox("ui_card_selected" if selected else "ui_card"))
 	b.add_theme_stylebox_override("hover", UiKit.sbox("ui_card_selected" if selected else "ui_card_hover"))
 	b.add_theme_stylebox_override("pressed", UiKit.sbox("ui_card_selected"))
-	b.add_theme_stylebox_override("focus", UiKit.sbox("ui_card_selected" if selected else "ui_card_hover"))
+	b.add_theme_stylebox_override("focus", UiKit.focus_ring())
 	b.pressed.connect(func(): _refresh("", pid))
-	# icon tile
+	if UiKit.on_click.is_valid():
+		b.pressed.connect(UiKit.on_click)
+	# icon tile on the right
 	var tile := PanelContainer.new()
-	tile.add_theme_stylebox_override("panel", UiKit.sbox("ui_icon_tile"))
-	tile.position = Vector2(8, 14); tile.size = Vector2(72, 72)
+	tile.add_theme_stylebox_override("panel", UiKit.sbox("ui_icon_tile_amber" if selected else "ui_icon_tile"))
+	tile.position = Vector2(w - 8 - 60, 20); tile.size = Vector2(60, 60)
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_child(UiKit.part_icon(str(p["icon"]), 64))
+	tile.add_child(UiKit.part_icon(str(p["icon"]), 50))
 	b.add_child(tile)
-	# name
-	var nm := UiKit.lbl(GameData.tr_key(p["name_key"]), 15, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
-	nm.position = Vector2(86, 8); nm.size = Vector2(188, 24)
+	# texts, right-aligned next to the tile
+	var text_w := w - 8 - 60 - 10 - 10
+	var nm := UiKit.lbl(GameData.tr_key(p["name_key"]), 14.5, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
+	nm.position = Vector2(10, 8); nm.size = Vector2(text_w, 24)
+	nm.clip_text = true
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(nm)
-	# status line
 	var cid: String = app.profile.selected_car()
 	var status := ""
 	var col := UiKit.AMBER
@@ -226,25 +241,27 @@ func _part_card(pid: String, p: Dictionary, x: float, y: float, w: float, h: flo
 		status = GameData.tr_key("owned"); col = UiKit.TEAL
 	else:
 		status = GameData.money(int(p["price"])); col = UiKit.AMBER
-	var st := UiKit.lbl(status, 14, col, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
-	st.position = Vector2(86, 31); st.size = Vector2(188, 20)
+	var st := UiKit.lbl(status, 13, col, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
+	st.position = Vector2(10, 30); st.size = Vector2(text_w, 20)
 	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(st)
-	# one-line trade-off
 	var tr := UiKit.lbl(GameData.tr_key(p["tradeoff_key"]), 11, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true)
-	tr.position = Vector2(86, 52); tr.size = Vector2(188, 42)
+	tr.position = Vector2(10, 52); tr.size = Vector2(text_w, 40)
 	tr.clip_text = true
 	tr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tr.add_theme_constant_override("line_spacing", 1)
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(tr)
-	# category dot strip
-	var strip := ColorRect.new()
-	strip.color = UiKit.AMBER if selected else Color(0, 0, 0, 0)
-	strip.position = Vector2(0, 12); strip.size = Vector2(3, h - 24)
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(strip)
-	if UiKit.on_click.is_valid():
-		b.pressed.connect(UiKit.on_click)
+	# selected accent bar on the right edge
+	if selected:
+		var strip := Panel.new()
+		var ss := StyleBoxFlat.new()
+		ss.bg_color = UiKit.AMBER
+		ss.set_corner_radius_all(2)
+		strip.add_theme_stylebox_override("panel", ss)
+		strip.position = Vector2(w - 3.0, 12); strip.size = Vector2(3, h - 24)
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(strip)
 	return b
 
 
@@ -264,3 +281,5 @@ func _do_action(kind: String) -> void:
 		"uninstall":
 			if app.profile.uninstall_part(_sel, cid):
 				app.save_game(); app.toast(GameData.tr_key("shop_uninstall_ok")); _refresh()
+			else:
+				app.toast(GameData.tr_key("error_generic"), "ui_chip_red")

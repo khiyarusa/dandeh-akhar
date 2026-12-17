@@ -1,5 +1,5 @@
 extends Control
-## Tuning: live sliders + dyno graph + performance estimates.
+## Tuning: car preview, live sliders, dyno graph and performance estimates.
 
 var app
 var params: Dictionary = {}
@@ -24,70 +24,84 @@ func _build() -> void:
 	var tuning: Dictionary = app.profile.tuning(cid)
 	var t_bal: Dictionary = GameData.balance.get("sim", {}).get("tuning", {})
 
+	# ---------------- left: small preview stage
+	var stage := Panel.new()
+	stage.add_theme_stylebox_override("panel", UiKit.sbox("ui_stage"))
+	stage.position = Vector2(16, 62); stage.size = Vector2(570, 176)
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(stage)
 	var glow := TextureRect.new()
 	glow.texture = UiKit.tex("ui/ui_glow.png")
 	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glow.position = Vector2(66, 132); glow.size = Vector2(420, 180)
-	glow.modulate = Color(1, 0.85, 0.62, 0.2)
-	add_child(glow)
+	glow.position = Vector2(62, 30); glow.size = Vector2(446, 150)
+	glow.modulate = Color(1, 0.82, 0.58, 0.2)
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(glow)
+	var shadow := TextureRect.new()
+	shadow.texture = UiKit.tex("ui/ui_glow.png")
+	shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shadow.position = Vector2(118, 140); shadow.size = Vector2(334, 34)
+	shadow.modulate = Color(0, 0, 0, 0.55)
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(shadow)
 	_car = CarView.new()
-	_car.position = Vector2(56, 66)
-	_car.scale = Vector2(0.88, 0.88)
-	_car.bob_amp = 1.0
+	_car.position = Vector2(93, 8)
+	_car.scale = Vector2(0.8, 0.8)
+	_car.bob_amp = 0.8
 	_car.apply_look(CarView.look_from_profile(cid, installed, paint, cond))
-	add_child(_car)
+	stage.add_child(_car)
 
-	# ---------------- sliders panel
+	# ---------------- left: sliders panel
 	var lp := UiKit.panel("ui_panel")
-	lp.position = Vector2(16, 250); lp.size = Vector2(514, 282)
+	lp.position = Vector2(16, 246); lp.size = Vector2(570, 278)
 	add_child(lp)
 	var lv := UiKit.vbox(6)
 	lp.add_child(lv)
-	# final drive
-	_add_slider(lv, "final_drive", "tuning_final_drive", float(t_bal.get("final_drive_min", 3.2)), float(t_bal.get("final_drive_max", 4.9)), 0.01, float(tuning["final_drive"]), "tuning_final_long", "tuning_final_short", 2, "")
-	# tire pressure
-	_add_slider(lv, "tire_pressure", "tuning_tire_pressure", float(t_bal.get("tire_pressure_min", 0.85)), float(t_bal.get("tire_pressure_max", 1.15)), 0.01, float(tuning["tire_pressure"]), "tuning_pressure_low", "tuning_pressure_high", 2, GameData.tr_key("unit_bar"))
-	# boost
+	_add_slider(lv, "final_drive", "tuning_final_drive", float(t_bal.get("final_drive_min", 3.2)), float(t_bal.get("final_drive_max", 4.9)), 0.01, float(tuning["final_drive"]), "tuning_final_long", "tuning_final_short", 2, "", false)
+	_add_slider(lv, "tire_pressure", "tuning_tire_pressure", float(t_bal.get("tire_pressure_min", 0.85)), float(t_bal.get("tire_pressure_max", 1.15)), 0.01, float(tuning["tire_pressure"]), "tuning_pressure_low", "tuning_pressure_high", 2, GameData.tr_key("unit_bar"), false)
 	var has_turbo := false
 	for pid in installed:
 		if GameData.parts.has(pid) and float(GameData.parts[pid].get("modifiers", {}).get("boost_bar", 0.0)) > 0.0:
 			has_turbo = true
 	_add_slider(lv, "boost", "tuning_boost", 0.0, 1.0, 0.05, float(tuning["boost"]), "", "", 0, "٪", not has_turbo)
-	if not has_turbo:
-		lv.add_child(UiKit.lbl(GameData.tr_key("tuning_no_turbo"), 12, UiKit.AMBER, "regular", HORIZONTAL_ALIGNMENT_RIGHT))
 
 	# ---------------- right: graph + stats
 	var rp := UiKit.panel("ui_panel")
-	rp.position = Vector2(544, 64); rp.size = Vector2(400, 468)
+	rp.position = Vector2(598, 62); rp.size = Vector2(346, 462)
 	add_child(rp)
-	var rv := UiKit.vbox(6)
+	var rv := UiKit.vbox(7)
 	rp.add_child(rv)
 	var head := UiKit.hbox(8)
-	head.add_child(UiKit.lbl(GameData.tr_key("tuning_curve_title"), 16, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_RIGHT))
+	head.add_child(UiKit.lbl(GameData.tr_key("tuning_curve_title"), 15, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_RIGHT))
 	head.add_child(UiKit.spacer(0, 0, true, false))
-	head.add_child(_legend(UiKit.TEAL, "tuning_curve_power"))
 	head.add_child(_legend(UiKit.AMBER, "tuning_curve_torque"))
+	head.add_child(_legend(UiKit.TEAL, "tuning_curve_power"))
 	rv.add_child(head)
 	_graph = CurveGraph.new()
-	_graph.custom_minimum_size = Vector2(360, 100)
+	_graph.custom_minimum_size = Vector2(318, 140)
+	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(_graph)
 	rv.add_child(UiKit.divider())
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 4)
-	rv.add_child(grid)
-	var stat_keys := ["stat_power", "stat_torque", "stat_weight", "stat_grip", "stat_zero_hundred", "stat_quarter", "stat_top_speed", "tuning_boost"]
-	for k in stat_keys:
-		var kl := UiKit.lbl(GameData.tr_key(k), 13, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
-		kl.custom_minimum_size.x = 160
-		grid.add_child(kl)
-		var vl := UiKit.lbl("—", 14, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_LEFT)
-		vl.custom_minimum_size.x = 190
-		grid.add_child(vl)
-		_stat_vals[k] = vl
-	rv.add_child(UiKit.spacer(0, 0, false, true))
-	var saveb := UiKit.btn(GameData.tr_key("btn_save"), "accent", "save", Vector2(0, 44), 16)
+
+	# estimates: two columns of compact label/value rows
+	var left_keys := ["stat_power", "stat_torque", "stat_weight", "stat_grip"]
+	var right_keys := ["stat_zero_hundred", "stat_quarter", "stat_top_speed", "tuning_boost"]
+	var cols := UiKit.hbox(12)
+	for keys in [left_keys, right_keys]:
+		var col := UiKit.vbox(2)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for k in keys:
+			var row := UiKit.hbox(4)
+			row.add_child(UiKit.lbl(GameData.tr_key(k), 12, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT))
+			row.add_child(UiKit.spacer(0, 0, true, false))
+			var vl := UiKit.lbl("—", 12.5, UiKit.AMBER_BRIGHT if k in ["stat_zero_hundred", "stat_quarter"] else UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_LEFT)
+			row.add_child(vl)
+			col.add_child(row)
+			_stat_vals[k] = vl
+		cols.add_child(col)
+	rv.add_child(cols)
+
+	var saveb := UiKit.btn(GameData.tr_key("btn_save"), "accent", "save", Vector2(0, 44), 15)
 	saveb.pressed.connect(func():
 		app.save_game()
 		app.toast(GameData.tr_key("tuning_saved"))
@@ -100,10 +114,16 @@ func _build() -> void:
 
 func _legend(color: Color, key: String) -> Control:
 	var h := UiKit.hbox(4)
-	var dot := ColorRect.new()
-	dot.color = color; dot.custom_minimum_size = Vector2(10, 10); dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var dot := Panel.new()
+	var ds := StyleBoxFlat.new()
+	ds.bg_color = color
+	ds.set_corner_radius_all(4)
+	dot.add_theme_stylebox_override("panel", ds)
+	dot.custom_minimum_size = Vector2(8, 8)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(dot)
-	h.add_child(UiKit.lbl(GameData.tr_key(key), 12, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_LEFT))
+	h.add_child(UiKit.lbl(GameData.tr_key(key), 11.5, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_LEFT))
 	return h
 
 
@@ -111,33 +131,37 @@ func _add_slider(parent: VBoxContainer, key: String, label_key: String, mn: floa
 	var box := UiKit.vbox(1)
 	parent.add_child(box)
 	var top := UiKit.hbox(8)
-	var name_l := UiKit.lbl(GameData.tr_key(label_key), 15, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_RIGHT)
-	top.add_child(name_l)
+	top.add_child(UiKit.lbl(GameData.tr_key(label_key), 14.5, UiKit.CREAM if not disabled else UiKit.DIM, "medium", HORIZONTAL_ALIGNMENT_RIGHT))
 	top.add_child(UiKit.spacer(0, 0, true, false))
-	var val := UiKit.lbl("", 15, UiKit.AMBER, "semi", HORIZONTAL_ALIGNMENT_LEFT)
-	val.custom_minimum_size.x = 90
-	top.add_child(val)
+	var vb := PanelContainer.new()
+	vb.add_theme_stylebox_override("panel", UiKit.sbox("ui_chip_amber" if not disabled else "ui_chip"))
+	var val := UiKit.lbl("", 12.5, UiKit.AMBER_BRIGHT if not disabled else UiKit.MUTED, "semi", HORIZONTAL_ALIGNMENT_CENTER)
+	val.custom_minimum_size.x = 62
+	vb.add_child(val)
+	top.add_child(vb)
 	box.add_child(top)
-	var s := HSlider.new()
-	s.min_value = mn; s.max_value = mx; s.step = step; s.value = value
-	s.custom_minimum_size = Vector2(0, 24)
+	var s := SliderBar.new()
+	s.set_limits(mn, mx, step, value)
+	s.custom_minimum_size = Vector2(0, 26)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.editable = not disabled
-	s.focus_mode = Control.FOCUS_ALL
-	s.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	box.add_child(s)
 	_sliders[key] = s
 	_vals[key] = {"label": val, "decimals": decimals, "unit": unit, "disabled": disabled}
-	if low_key != "" or high_key != "":
+	if disabled and key == "boost":
+		var warn := UiKit.lbl(GameData.tr_key("tuning_no_turbo"), 11, UiKit.AMBER, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
+		box.add_child(warn)
+	elif low_key != "" or high_key != "":
 		var hints := UiKit.hbox(8)
-		var lh := UiKit.lbl(GameData.tr_key(low_key) if low_key != "" else "", 11, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_LEFT)
-		var hh := UiKit.lbl(GameData.tr_key(high_key) if high_key != "" else "", 11, UiKit.DIM, "regular", HORIZONTAL_ALIGNMENT_RIGHT)
-		lh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var hh := UiKit.lbl(GameData.tr_key(high_key) if high_key != "" else "", 10.5, UiKit.MUTED, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true)
+		var lh := UiKit.lbl(GameData.tr_key(low_key) if low_key != "" else "", 10.5, UiKit.MUTED, "regular", HORIZONTAL_ALIGNMENT_LEFT, true)
 		hh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		hints.add_child(lh); hints.add_child(hh)
+		lh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hints.add_child(hh)
+		hints.add_child(lh)
 		box.add_child(hints)
-	s.value_changed.connect(func(v: float):
-		app.profile.set_tuning(app.profile.selected_car(), key, v)
+	s.value_changed.connect(func(_v: float):
+		app.profile.set_tuning(app.profile.selected_car(), key, s.value)
 		_update_live()
 	)
 
@@ -155,7 +179,6 @@ func _update_live() -> void:
 		var info: Dictionary = _vals[key]
 		var lbl: Label = info["label"]
 		lbl.text = _fmt(key, v)
-		lbl.modulate = Color(1, 1, 1, 0.45) if bool(info["disabled"]) else Color(1, 1, 1, 1)
 	var tuning: Dictionary = app.profile.tuning(cid)
 	_cfg = BuildCalc.derive(cid, app.profile.installed(cid), tuning, app.profile.condition(cid), 402.0)
 	_summary = BuildCalc.summary(cid, app.profile.installed(cid), tuning, app.profile.condition(cid))

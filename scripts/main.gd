@@ -17,7 +17,7 @@ var current_params: Dictionary = {}
 var _stack: Array = []
 
 var _full_bg: TextureRect
-var _page_shade: ColorRect
+var _backdrop: AppBackdrop
 var _header: Control
 var _currency_lbl: Label
 var _car_lbl: Label
@@ -66,13 +66,14 @@ func _ready() -> void:
 
 
 func _build_backdrop() -> void:
+	# fills the letterbox area on tall/wide devices
 	_full_bg = TextureRect.new()
 	_full_bg.texture = UiKit.tex("bg/garage.png")
 	_full_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_full_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_full_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_full_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_full_bg.modulate = Color(0.55, 0.55, 0.62)
+	_full_bg.modulate = Color(0.1, 0.12, 0.17)
 	add_child(_full_bg)
 
 
@@ -95,12 +96,9 @@ func _build_stage() -> void:
 	bg.size = Vector2(960, 540)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(bg)
-	_page_shade = ColorRect.new()
-	_page_shade.color = Color(0.025, 0.033, 0.05, 0.0)
-	_page_shade.position = Vector2.ZERO
-	_page_shade.size = Vector2(960, 540)
-	_page_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage.add_child(_page_shade)
+	_backdrop = AppBackdrop.new()
+	_backdrop.name = "Backdrop"
+	stage.add_child(_backdrop)
 	screen_root = Control.new()
 	screen_root.name = "Screens"
 	screen_root.size = Vector2(960, 540)
@@ -111,63 +109,79 @@ func _build_header() -> void:
 	_header = Control.new()
 	_header.name = "Header"
 	_header.position = Vector2(0, 0)
-	_header.size = Vector2(960, 56)
+	_header.size = Vector2(960, 50)
 	_header.mouse_filter = Control.MOUSE_FILTER_STOP
 	stage.add_child(_header)
-	var bar := ColorRect.new()
-	bar.color = Color(0.035, 0.046, 0.066, 0.93)
-	bar.position = Vector2(0, 0); bar.size = Vector2(960, 56)
+	var bar := Panel.new()
+	bar.add_theme_stylebox_override("panel", UiKit.sbox("ui_header"))
+	bar.position = Vector2(0, 0); bar.size = Vector2(960, 50)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_header.add_child(bar)
-	var line := ColorRect.new()
-	line.color = Color("#2c3749"); line.position = Vector2(0, 55); line.size = Vector2(960, 1)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_header.add_child(line)
-	# back button (left side in RTL)
-	_back_btn = UiKit.btn(GameData.tr_key("btn_back"), "small", "back", Vector2(112, 36), 15)
-	_back_btn.position = Vector2(14, 10)
-	_back_btn.size = Vector2(112, 36)
+	# ---------------- right: brand mark + title
+	var mark := UiKit.tile("speed", 20, 30, "ui_icon_tile_amber")
+	mark.position = Vector2(916, 10)
+	mark.size = Vector2(30, 30)
+	_header.add_child(mark)
+	var brand := UiKit.title(GameData.tr_key("app_name"), 18, UiKit.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	brand.position = Vector2(786, 8); brand.size = Vector2(122, 34)
+	_header.add_child(brand)
+	var vsep := ColorRect.new()
+	vsep.color = UiKit.LINE
+	vsep.position = Vector2(774, 14); vsep.size = Vector2(1, 22)
+	vsep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_header.add_child(vsep)
+	_title_lbl = UiKit.lbl("", 15, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
+	_title_lbl.position = Vector2(590, 8); _title_lbl.size = Vector2(178, 34)
+	_header.add_child(_title_lbl)
+	# ---------------- left: back + car + currency
+	_back_btn = UiKit.btn(GameData.tr_key("btn_back"), "ghost", "back", Vector2(96, 34), 14)
+	_back_btn.position = Vector2(8, 8)
+	_back_btn.size = Vector2(96, 34)
+	_back_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_back_btn.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_back_btn.add_theme_constant_override("icon_max_width", 18)
 	_back_btn.pressed.connect(back)
 	_header.add_child(_back_btn)
-	# car pill
-	var carp := UiKit.panel("ui_chip", 0)
-	carp.position = Vector2(140, 10)
-	var ch := UiKit.hbox(6)
-	ch.add_child(UiKit.lbl("", 14, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_RIGHT))
-	_car_lbl = ch.get_child(0)
-	ch.add_child(UiKit.icon("car", 22))
+
+	var carp := UiKit.panel("ui_pill_icon")
+	carp.position = Vector2(108, 9)
+	carp.custom_minimum_size = Vector2(150, 32)
+	carp.size = Vector2(150, 32)
+	var ch := UiKit.hbox(5)
+	ch.add_child(UiKit.icon("car", 18))
+	_car_lbl = UiKit.lbl("", 13, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_RIGHT)
+	_car_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_car_lbl.clip_text = true
+	ch.add_child(_car_lbl)
 	carp.add_child(ch)
 	_header.add_child(carp)
-	# currency pill
-	var curp := UiKit.panel("ui_chip_amber", 0)
-	curp.position = Vector2(410, 10)
+
+	var curp := UiKit.panel("ui_pill_active")
+	curp.position = Vector2(266, 9)
+	curp.custom_minimum_size = Vector2(172, 32)
+	curp.size = Vector2(172, 32)
 	var ch2 := UiKit.hbox(6)
-	_currency_lbl = UiKit.lbl("0", 15, UiKit.CREAM, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
+	ch2.add_child(UiKit.icon("coin", 18))
+	_currency_lbl = UiKit.lbl("0", 14, UiKit.AMBER_BRIGHT, "semi", HORIZONTAL_ALIGNMENT_RIGHT)
+	_currency_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ch2.add_child(_currency_lbl)
-	ch2.add_child(UiKit.icon("coin", 22))
 	curp.add_child(ch2)
 	_header.add_child(curp)
-	# logo (right side) + screen title
-	_title_lbl = UiKit.lbl("", 15, UiKit.DIM, "medium", HORIZONTAL_ALIGNMENT_RIGHT)
-	_title_lbl.position = Vector2(590, 10); _title_lbl.size = Vector2(176, 36)
-	_header.add_child(_title_lbl)
-	var logo := UiKit.title(GameData.tr_key("app_name"), 26, UiKit.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
-	logo.position = Vector2(774, 6); logo.size = Vector2(172, 44)
-	_header.add_child(logo)
 	refresh_header()
 
 
 func _build_overlays() -> void:
 	_toast = PanelContainer.new()
-	_toast.add_theme_stylebox_override("panel", UiKit.sbox("ui_panel_light"))
+	var ts := UiKit._flat(Color(0.085, 0.118, 0.185, 0.98), UiKit.AMBER, 16, 18, 8, 1, 12, Color(0, 0, 0, 0.5))
+	_toast.add_theme_stylebox_override("panel", ts)
 	_toast.visible = false
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_toast.z_index = 20
+	_toast.z_index = 40
 	stage.add_child(_toast)
-	_toast_lbl = UiKit.lbl("", 16, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_CENTER)
+	_toast_lbl = UiKit.lbl("", 14, UiKit.CREAM, "medium", HORIZONTAL_ALIGNMENT_CENTER)
 	_toast.add_child(_toast_lbl)
 	_fade = ColorRect.new()
-	_fade.color = Color(0.03, 0.04, 0.06, 1.0)
+	_fade.color = Color(0.024, 0.033, 0.052, 1.0)
 	_fade.position = Vector2(0, 0); _fade.size = Vector2(960, 540)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.modulate.a = 0.0
@@ -208,10 +222,8 @@ func refresh_header() -> void:
 	if _currency_lbl == null:
 		return
 	_currency_lbl.text = GameData.int_num(profile.currency(), true) + " " + GameData.tr_key("currency")
-	_currency_lbl.get_parent().get_parent().reset_size()
 	if _car_lbl != null:
 		_car_lbl.text = GameData.car_name(profile.selected_car())
-		_car_lbl.get_parent().get_parent().reset_size()
 	if _title_lbl != null:
 		_title_lbl.text = GameData.tr_key(SCREEN_TITLES.get(current_name, "")) if SCREEN_TITLES.has(current_name) else ""
 
@@ -245,18 +257,21 @@ func show_screen(screen_name: String, params: Dictionary = {}, push: bool = true
 	scr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_header.visible = screen_name != "race"
 	_back_btn.visible = screen_name != "menu"
-	var shade_alpha := {"menu": 0.0, "garage": 0.22, "tuning": 0.42, "race": 0.0}.get(screen_name, 0.62)
-	_page_shade.visible = screen_name != "race"
-	_page_shade.color = Color(0.025, 0.033, 0.05, float(shade_alpha))
+	var bd_mode := "plain"
+	if screen_name == "menu":
+		bd_mode = "scene"
+	elif screen_name == "garage" or screen_name == "tuning":
+		bd_mode = "garage"
+	_backdrop.set_mode(bd_mode)
 	refresh_header()
 	if screen_name != "race":
 		audio.play_music("garage")
 	if bool(profile.setting("reduce_motion")):
 		_fade.modulate.a = 0.0
 	else:
-		_fade.modulate.a = 0.55
+		_fade.modulate.a = 0.5
 		var tw := create_tween()
-		tw.tween_property(_fade, "modulate:a", 0.0, 0.18)
+		tw.tween_property(_fade, "modulate:a", 0.0, 0.16)
 
 
 func start_race(race_params: Dictionary) -> void:
@@ -295,39 +310,37 @@ func save_game() -> bool:
 	return true
 
 
-func toast(text: String, style: String = "ui_panel_light", secs: float = 2.8) -> void:
+func toast(text: String, _style: String = "ui_panel_light", secs: float = 2.8) -> void:
 	_toast_lbl.text = text
-	_toast.add_theme_stylebox_override("panel", UiKit.sbox(style))
 	_toast.visible = true
 	_toast.modulate.a = 1.0
 	_toast_timer = secs
 	_toast.reset_size()
-	_toast.position = Vector2((960.0 - _toast.size.x) * 0.5, 68.0)
+	_toast.position = Vector2((960.0 - _toast.size.x) * 0.5, 62.0)
 
 
-func show_modal(title: String, body: String, buttons: Array = [], dismissible: bool = true) -> void:
+func show_modal(title: String, body: String, buttons: Array = [], _dismissible: bool = true) -> void:
 	close_modal()
 	_modal = Control.new()
 	_modal.z_index = 50
 	_modal.size = Vector2(960, 540)
 	stage.add_child(_modal)
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.025, 0.04, 0.78)
+	dim.color = Color(0.012, 0.018, 0.032, 0.82)
 	dim.size = Vector2(960, 540)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_modal.add_child(dim)
 	var panel := UiKit.panel("ui_panel_light")
-	panel.position = Vector2(220, 150)
-	panel.custom_minimum_size = Vector2(520, 0)
-	panel.size = Vector2(520, 0)
+	panel.custom_minimum_size = Vector2(470, 0)
 	_modal.add_child(panel)
-	var v := UiKit.vbox(14)
+	var v := UiKit.vbox(12)
 	panel.add_child(v)
-	v.add_child(UiKit.title(title, 24, UiKit.CREAM, HORIZONTAL_ALIGNMENT_RIGHT))
+	v.add_child(UiKit.title(title, 21, UiKit.CREAM, HORIZONTAL_ALIGNMENT_RIGHT))
 	v.add_child(UiKit.divider())
-	var bl := UiKit.lbl(body, 16, UiKit.CREAM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true)
-	bl.custom_minimum_size = Vector2(480, 0)
+	var bl := UiKit.lbl(body, 14, UiKit.CREAM, "regular", HORIZONTAL_ALIGNMENT_RIGHT, true)
+	bl.custom_minimum_size = Vector2(438, 0)
 	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bl.add_theme_constant_override("line_spacing", 4)
 	v.add_child(bl)
 	if buttons.is_empty():
 		buttons = [{"text": GameData.tr_key("btn_ok"), "style": "accent"}]
@@ -335,7 +348,7 @@ func show_modal(title: String, body: String, buttons: Array = [], dismissible: b
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	for b in buttons:
 		var st := str(b.get("style", "normal"))
-		var btn := UiKit.btn(str(b.get("text", GameData.tr_key("btn_ok"))), st, "", Vector2(150, 46), 17)
+		var btn := UiKit.btn(str(b.get("text", GameData.tr_key("btn_ok"))), st, "", Vector2(150, 44), 15)
 		var act = b.get("action", null)
 		btn.pressed.connect(func():
 			close_modal()
@@ -346,8 +359,10 @@ func show_modal(title: String, body: String, buttons: Array = [], dismissible: b
 	v.add_child(UiKit.spacer(0, 2))
 	v.add_child(row)
 	panel.reset_size()
-	# keep the modal height compact and centre it vertically
-	panel.position = Vector2(220, maxf(110.0, (540.0 - panel.size.y) * 0.5))
+	var pw: float = maxf(470.0, panel.size.x)
+	panel.size = Vector2(pw, panel.size.y)
+	panel.reset_size()
+	panel.position = Vector2((960.0 - panel.size.x) * 0.5, maxf(80.0, (540.0 - panel.size.y) * 0.5))
 
 
 func close_modal() -> void:
