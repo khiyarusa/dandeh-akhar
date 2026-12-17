@@ -1,6 +1,15 @@
 extends Control
 ## Main menu: hero car on the workshop stage + navigation column.
 
+class FadeRect extends Control:
+	var top_col := Color(0.02, 0.028, 0.045, 0.0)
+	var bot_col := Color(0.02, 0.028, 0.045, 0.6)
+	func _draw() -> void:
+		draw_polygon(
+			PackedVector2Array([Vector2(0, 0), Vector2(size.x, 0), Vector2(size.x, size.y), Vector2(0, size.y)]),
+			PackedColorArray([top_col, top_col, bot_col, bot_col])
+		)
+
 var app
 var params: Dictionary = {}
 var _car: CarView
@@ -57,9 +66,8 @@ func _build() -> void:
 	refl.apply_look(look)
 	add_child(refl)
 	# fade the reflection out towards the bottom of the stage
-	var lower_shade := ColorRect.new()
-	lower_shade.color = Color(0.02, 0.028, 0.045, 0.55)
-	lower_shade.position = Vector2(0, 486); lower_shade.size = Vector2(580, 54)
+	var lower_shade := FadeRect.new()
+	lower_shade.position = Vector2(0, 424); lower_shade.size = Vector2(590, 116)
 	lower_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(lower_shade)
 
@@ -74,6 +82,7 @@ func _build() -> void:
 	_car.position = Vector2(28, 246)
 	_car.bob_amp = 1.2
 	_car.bob_speed = 1.5
+	_car.lights_on = true
 	_car.apply_look(look)
 	add_child(_car)
 

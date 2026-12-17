@@ -3,8 +3,8 @@ extends Control
 ## deterministic simulation for player and opponent, HUD, controls and results.
 
 const BASE_X := 286.0
-const PLAYER_Y := 407.0
-const OPP_Y := 312.0
+const PLAYER_Y := 398.0
+const OPP_Y := 302.0
 const PLAYER_SCALE := 0.68
 const OPP_SCALE := 0.56
 const PX_PER_M := 24.0
@@ -82,6 +82,7 @@ var _bg_far: Texture2D
 var _bg_mid: Texture2D
 var _bg_near: Texture2D
 var _bg_road: Texture2D
+var _bg_fore: Texture2D
 var _gantry_tex: Texture2D
 var _car_player: CarView
 var _car_opp: CarView
@@ -164,6 +165,7 @@ func _load_bg() -> void:
 	_bg_mid = UiKit.tex("bg/bg_mid.png")
 	_bg_near = UiKit.tex("bg/bg_near.png")
 	_bg_road = UiKit.tex("bg/bg_road.png")
+	_bg_fore = UiKit.tex("bg/bg_fore.png")
 	_gantry_tex = UiKit.tex("bg/gantry.png")
 
 
@@ -173,6 +175,7 @@ func _build_car_nodes() -> void:
 	_car_player.position = Vector2(BASE_X, PLAYER_Y)
 	_car_player.scale = Vector2(PLAYER_SCALE, PLAYER_SCALE)
 	_car_player.bob_amp = 0.6
+	_car_player.lights_on = true
 	_car_player.apply_look(CarView.look_from_profile(cid, app.profile.installed(cid), app.profile.paint(cid), app.profile.condition(cid)))
 	add_child(_car_player)
 	if not _test and GameData.opponents.has(_opp_id):
@@ -181,6 +184,7 @@ func _build_car_nodes() -> void:
 		_car_opp.position = Vector2(BASE_X, OPP_Y)
 		_car_opp.scale = Vector2(OPP_SCALE, OPP_SCALE)
 		_car_opp.bob_amp = 0.5
+		_car_opp.lights_on = true
 		_car_opp.apply_look(CarView.look_from_build(str(opp["car_id"]), opp["parts"], str(opp["paint"])))
 		add_child(_car_opp)
 
@@ -467,21 +471,21 @@ func _emit_exhaust(view: CarView, sc: float, strength: float = 1.0) -> void:
 func _emit_launch_smoke(count: int) -> void:
 	if _fx == null:
 		return
-	var base: Vector2 = _car_player.position + _car_player.rear_wheel_ground() * PLAYER_SCALE + Vector2(-4.0, 2.0)
+	var base: Vector2 = _car_player.position + _car_player.rear_wheel_ground() * PLAYER_SCALE + Vector2(-10.0, -6.0)
 	for i in count:
-		_fx.add_smoke(base + Vector2(_fx.rnd_range(-10.0, 16.0), _fx.rnd_range(-4.0, 4.0)),
-			Vector2(-(70.0 + 150.0 * _fx.rnd()), -(6.0 + 42.0 * _fx.rnd())),
-			12.0 + 8.0 * _fx.rnd(), 58.0 + 30.0 * _fx.rnd(), 0.62 + 0.34 * _fx.rnd(), 0.42 + 0.14 * _fx.rnd())
+		_fx.add_smoke(base + Vector2(_fx.rnd_range(-10.0, 18.0), _fx.rnd_range(-8.0, 4.0)),
+			Vector2(-(80.0 + 170.0 * _fx.rnd()), -(14.0 + 48.0 * _fx.rnd())),
+			15.0 + 9.0 * _fx.rnd(), 66.0 + 34.0 * _fx.rnd(), 0.66 + 0.34 * _fx.rnd(), 0.5 + 0.14 * _fx.rnd())
 
 
 func _emit_tyre_smoke(view: CarView, sc: float, amount: float) -> void:
 	if view == null or _fx == null:
 		return
-	var base: Vector2 = view.position + view.rear_wheel_ground() * sc + Vector2(-6.0, 1.0)
+	var base: Vector2 = view.position + view.rear_wheel_ground() * sc + Vector2(-9.0, -7.0)
 	for i in 2:
-		_fx.add_smoke(base + Vector2(_fx.rnd_range(-8.0, 10.0), _fx.rnd_range(-5.0, 3.0)),
-			Vector2(-(60.0 + 130.0 * _fx.rnd()) * sc * 1.6, -(4.0 + 30.0 * _fx.rnd()) * sc * 1.8),
-			(11.0 + 7.0 * _fx.rnd()) * sc * 1.5, (52.0 + 30.0 * _fx.rnd()) * sc * 1.6, 0.58 + 0.3 * _fx.rnd(), amount)
+		_fx.add_smoke(base + Vector2(_fx.rnd_range(-8.0, 12.0), _fx.rnd_range(-7.0, 3.0)),
+			Vector2(-(70.0 + 140.0 * _fx.rnd()) * sc * 1.6, -(10.0 + 34.0 * _fx.rnd()) * sc * 1.9),
+			(14.0 + 8.0 * _fx.rnd()) * sc * 1.5, (58.0 + 32.0 * _fx.rnd()) * sc * 1.6, 0.62 + 0.32 * _fx.rnd(), amount + 0.06)
 
 
 func _process_countdown(delta: float) -> void:
@@ -736,6 +740,7 @@ func _draw() -> void:
 	_draw_tiled(_bg_mid, pd * 2.2)
 	_draw_tiled(_bg_near, pd * 5.4)
 	_draw_tiled(_bg_road, pd * PX_PER_M)
+	_draw_tiled(_bg_fore, pd * 30.0)
 
 	# start line (world x = 0) and finish gantry + checkered strip
 	var sx := BASE_X + (0.0 - pd) * PX_PER_M - 12.0

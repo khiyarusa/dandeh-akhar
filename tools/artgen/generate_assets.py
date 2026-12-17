@@ -99,7 +99,7 @@ def generate(out_dir, previews_dir, skip_audio=False, car_ids=None):
     scenes.make_bay(os.path.join(bgdir, "bay.png"))
     scenes.make_track(bgdir, save_png)
     manifest["bg"] = {"garage": "bg/garage.png", "bay": "bg/bay.png", "sky": "bg/bg_sky.png", "far": "bg/bg_far.png",
-                      "mid": "bg/bg_mid.png", "near": "bg/bg_near.png", "road": "bg/bg_road.png", "gantry": "bg/gantry.png"}
+                      "mid": "bg/bg_mid.png", "near": "bg/bg_near.png", "road": "bg/bg_road.png", "fore": "bg/bg_fore.png", "gantry": "bg/gantry.png"}
     # audio
     if not skip_audio:
         adir = os.path.join(out_dir, "audio")

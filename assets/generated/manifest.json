@@ -15,6 +15,7 @@
  "bg": {
   "bay": "bg/bay.png",
   "far": "bg/bg_far.png",
+  "fore": "bg/bg_fore.png",
   "gantry": "bg/gantry.png",
   "garage": "bg/garage.png",
   "mid": "bg/bg_mid.png",
@@ -155,6 +156,7 @@
   "audio/win.wav",
   "bg/bay.png",
   "bg/bg_far.png",
+  "bg/bg_fore.png",
   "bg/bg_mid.png",
   "bg/bg_near.png",
   "bg/bg_road.png",

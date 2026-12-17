@@ -22,6 +22,13 @@ var body_pitch := 0.0           # radians, positive = nose up (launch squat)
 var pitch_pivot := Vector2(118.0, 182.0)   # rear wheel ground contact by default
 var flame_time := 0.0           # seconds of exhaust backfire remaining
 var wheel_blur := true
+var lights_on := false          # headlight / taillight bloom for the night race
+
+const LIGHT_POS := {
+	"coupe_01": [Vector2(444, 108), Vector2(35, 105)],
+	"hatch_01": [Vector2(384, 108), Vector2(28, 108)],
+	"muscle_01": [Vector2(447, 105), Vector2(36, 104)],
+}
 
 var _body: Texture2D
 var _wheel: Texture2D
@@ -181,6 +188,13 @@ func _draw() -> void:
 		draw_texture(t, -pivot)
 	if _grime != null and grime_opacity > 0.01:
 		draw_texture(_grime, -pivot, Color(1, 1, 1, grime_opacity))
+	if lights_on:
+		var glow_tex: Texture2D = UiKit.tex("ui/fx_glow.png")
+		var lp: Array = LIGHT_POS.get(car_id, [Vector2(442, 106), Vector2(34, 104)])
+		var head: Vector2 = (lp[0] as Vector2) - pivot
+		var tail: Vector2 = (lp[1] as Vector2) - pivot
+		draw_texture_rect(glow_tex, Rect2(head.x - 36.0, head.y - 23.0, 72.0, 46.0), false, Color(1.0, 0.86, 0.6, 0.5))
+		draw_texture_rect(glow_tex, Rect2(tail.x - 27.0, tail.y - 18.0, 54.0, 36.0), false, Color(1.0, 0.26, 0.2, 0.4))
 	# exhaust backfire flame (drawn in body space so it follows pitch)
 	if flame_time > 0.0:
 		_draw_flame(pivot, bob, tsec)

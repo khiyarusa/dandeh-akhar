@@ -572,6 +572,25 @@ def make_track(out_dir, save_fn=save_png):
         rd.point((x, y), fill=arnd.choice([(120, 124, 134, 90), (58, 61, 70, 140), (22, 24, 30, 180)]))
     save_fn(road, os.path.join(out_dir, "bg_road.png"))
 
+    # ---- foreground strip: near kerb blocks + amber reflector studs (fastest parallax layer)
+    fore = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for x in range(18, W, 160):
+        fore.alpha_composite(glow_layer((W, H), x + 26, 528, 32, 11, "#ffb655", 76))
+    fd = ImageDraw.Draw(fore, "RGBA")
+    fd.rectangle([0, 522, W, H], fill=(7, 9, 14, 255))
+    fd.line([(0, 522), (W, 522)], fill=(36, 46, 64, 230), width=2)
+    for x in range(18, W, 160):
+        fd.rectangle([x, 518, x + 52, H], fill=(15, 19, 28, 255))
+        fd.line([(x, 518), (x + 52, 518)], fill=(78, 94, 120, 220), width=2)
+        fd.line([(x + 52, 518), (x + 52, H)], fill=(5, 7, 11, 255), width=2)
+        fd.rounded_rectangle([x + 21, 521, x + 33, 527], radius=2, fill=(255, 186, 88, 255))
+        fd.rounded_rectangle([x + 24, 522, x + 30, 524], radius=1, fill=(255, 244, 216, 255))
+    grnd = random.Random(606)
+    for _ in range(140):
+        gx = grnd.randint(0, W - 1); gy = grnd.randint(523, 533)
+        fd.point((gx, gy), fill=grnd.choice([(74, 84, 102, 150), (28, 33, 44, 200)]))
+    save_fn(fore, os.path.join(out_dir, "bg_fore.png"))
+
     # ---- finish gantry
     gw, gh = 280, 430
     g = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
